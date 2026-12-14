@@ -1,0 +1,3279 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoboForge – Build Your Own Robot | 3D Robotics & Edge AI Laboratory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#080F20',
+              secondary: '#111B32',
+              card: '#1C2942',
+              cyan: '#00D9FF',
+              violet: '#8257FF',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-main: #080F20;
+      --bg-secondary: #111B32;
+      --bg-card: rgba(28, 41, 66, 0.72);
+      --accent-cyan: #00D9FF;
+      --accent-violet: #8257FF;
+      --text-primary: #FFFFFF;
+      --text-secondary: #B8C7E0;
+      --text-muted: #7C92B8;
+      --border-glow: rgba(0, 217, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 18% 12%, #132244 0%, #080F20 48%, #060B18 100%);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Multi-Layered Futuristic Robotics Laboratory Backdrop */
+    .lab-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 78% 22%, rgba(0, 217, 255, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 22% 76%, rgba(130, 87, 255, 0.14) 0%, transparent 46%),
+        linear-gradient(180deg, rgba(8, 15, 32, 0.65) 0%, rgba(17, 27, 50, 0.85) 100%);
+    }
+
+    .lab-tech-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 217, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 217, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(rgba(130, 87, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(130, 87, 255, 0.03) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+    }
+
+    /* Glassmorphism Cards & Panels */
+    .glass-card {
+      background: rgba(28, 41, 66, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 217, 255, 0.22);
+      box-shadow: 0 14px 38px rgba(3, 8, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-card-strong {
+      background: rgba(17, 27, 50, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 217, 255, 0.28);
+      box-shadow: 0 20px 48px rgba(2, 6, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glow-btn-primary {
+      background: linear-gradient(135deg, #00D9FF 0%, #3B82F6 50%, #8257FF 100%);
+      color: #050A18;
+      font-weight: 800;
+      box-shadow: 0 0 24px rgba(0, 217, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glow-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(0, 217, 255, 0.55), 0 0 18px rgba(130, 87, 255, 0.4);
+    }
+
+    .glow-btn-secondary {
+      background: rgba(28, 41, 66, 0.82);
+      border: 1px solid rgba(0, 217, 255, 0.38);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .glow-btn-secondary:hover {
+      border-color: #00D9FF;
+      background: rgba(0, 217, 255, 0.12);
+      box-shadow: 0 0 20px rgba(0, 217, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #00D9FF 0%, #60A5FA 48%, #A78BFA 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Volumetric Light Halo Behind 3D Viewports */
+    .robot-halo {
+      background: radial-gradient(circle at 50% 50%, rgba(0, 217, 255, 0.22) 0%, rgba(130, 87, 255, 0.14) 38%, transparent 72%);
+    }
+
+    /* Animated Circuit Trace Pulse */
+    @keyframes circuitFlow {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .circuit-trace {
+      stroke-dasharray: 14 10;
+      animation: circuitFlow 9s linear infinite;
+    }
+
+    @keyframes wireFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    .animated-wire {
+      stroke-dasharray: 6 6;
+      animation: wireFlow 1s linear infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .float-1 { animation: floatSlow 4.2s ease-in-out infinite; }
+    .float-2 { animation: floatSlow 4.8s ease-in-out 0.7s infinite; }
+    .float-3 { animation: floatSlow 3.9s ease-in-out 1.2s infinite; }
+    .float-4 { animation: floatSlow 4.6s ease-in-out 0.4s infinite; }
+
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-transition {
+      animation: pageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Dark Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #080F20; }
+    ::-webkit-scrollbar-thumb { background: #263859; border-radius: 9999px; border: 1px solid rgba(0, 217, 255, 0.2); }
+    ::-webkit-scrollbar-thumb:hover { background: #00D9FF; }
+
+    @media print {
+      header, footer, .no-print, .lab-backdrop, .lab-tech-grid, #circuit-bg-svg { display: none !important; }
+      body { background: #080F20 !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- FIXED FUTURISTIC LABORATORY BACKGROUND LAYERS -->
+  <div class="lab-backdrop"></div>
+  <div class="lab-tech-grid"></div>
+  <svg id="circuit-bg-svg" class="fixed inset-0 w-full h-full z-0 pointer-events-none opacity-35" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="pcbCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#00D9FF" stop-opacity="0.05" />
+        <stop offset="50%" stop-color="#00D9FF" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#8257FF" stop-opacity="0.08" />
+      </linearGradient>
+      <linearGradient id="pcbViolet" x1="100%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#8257FF" stop-opacity="0.05" />
+        <stop offset="50%" stop-color="#8257FF" stop-opacity="0.48" />
+        <stop offset="100%" stop-color="#00D9FF" stop-opacity="0.05" />
+      </linearGradient>
+    </defs>
+    <path d="M0 140 H260 L310 190 H580 L630 140 H940" fill="none" stroke="url(#pcbCyan)" stroke-width="1.4" class="circuit-trace" />
+    <path d="M1440 260 H1160 L1100 320 H820 L770 270 H510" fill="none" stroke="url(#pcbViolet)" stroke-width="1.4" class="circuit-trace" />
+    <path d="M0 680 H320 L380 620 H710 L760 670 H1120 L1180 610 H1440" fill="none" stroke="url(#pcbCyan)" stroke-width="1.3" class="circuit-trace" />
+    <path d="M180 0 V210 L230 260 V540 L180 590 V900" fill="none" stroke="url(#pcbViolet)" stroke-width="1.1" />
+    <path d="M1260 0 V180 L1210 230 V630 L1260 680 V900" fill="none" stroke="url(#pcbCyan)" stroke-width="1.1" />
+    <circle cx="310" cy="190" r="4" fill="#00D9FF" opacity="0.65" />
+    <circle cx="630" cy="140" r="4" fill="#8257FF" opacity="0.65" />
+    <circle cx="1100" cy="320" r="4" fill="#00D9FF" opacity="0.65" />
+    <circle cx="380" cy="620" r="4" fill="#8257FF" opacity="0.65" />
+    <circle cx="1180" cy="610" r="4" fill="#00D9FF" opacity="0.65" />
+  </svg>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toast-stack" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL OVERLAY (3D ROBOT INSPECTOR / COMPONENT LIBRARY / CERTIFICATES) -->
+  <div id="modal-overlay" onclick="closeModal()" class="hidden fixed inset-0 z-50 bg-[#040814]/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div id="modal-content" onclick="event.stopPropagation()" class="glass-card-strong rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 border border-cyan-400/35 shadow-2xl"></div>
+  </div>
+
+  <!-- STICKY GLASSMORPHIC TOP NAVIGATION -->
+  <header class="sticky top-0 z-40 glass-card-strong border-b border-cyan-400/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity (RoboForge) -->
+      <button onclick="navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00D9FF] via-blue-600 to-[#8257FF] flex items-center justify-center shadow-lg shadow-cyan-500/25 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="4" y="7" width="16" height="12" rx="3" />
+            <path d="M12 3v4M9 12h.01M15 12h.01M9 16h6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-display font-black text-base sm:text-lg tracking-wider gradient-text">ROBOFORGE</div>
+          <div class="hidden sm:block text-[10px] font-mono tracking-widest text-[#7C92B8] -mt-0.5">BUILD YOUR OWN ROBOT</div>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden xl:flex items-center gap-1">
+        <button onclick="navigate('home')" data-nav="home" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">Home</button>
+        <button onclick="navigate('projects')" data-nav="projects" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">Robot Projects</button>
+        <button onclick="navigate('build')" data-nav="build" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">Build Lab</button>
+        <button onclick="navigate('ai')" data-nav="ai" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">AI Training</button>
+        <button onclick="navigate('mentor')" data-nav="mentor" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">AI Mentor</button>
+        <button onclick="navigate('sim')" data-nav="sim" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">Simulation</button>
+        <button onclick="navigate('progress')" data-nav="progress" class="nav-link px-3 py-2 rounded-xl text-xs font-semibold transition">My Progress</button>
+      </nav>
+
+      <!-- Right Action Pills: Component Library + Favorites + Overall Completion -->
+      <div class="flex items-center gap-2">
+        <button onclick="openComponentLibraryModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1C2942]/90 border border-violet-400/35 hover:border-cyan-400 text-xs font-semibold text-[#B8C7E0] hover:text-white transition">
+          <span class="w-2 h-2 rounded-full bg-[#8257FF]"></span>
+          <span>Component Library</span>
+        </button>
+
+        <button onclick="navigate('projects'); state.projectFilter='Favorites'; renderCurrentRoute();" title="Saved Favorite Robots" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#1C2942]/90 border border-pink-500/30 text-xs font-mono text-pink-300 hover:border-pink-400 transition">
+          <span>♥</span>
+          <span id="nav-fav-count">0</span>
+        </button>
+
+        <button onclick="navigate('progress')" title="Overall Lab Completion" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-xs font-mono text-[#00D9FF] hover:bg-cyan-500/25 transition">
+          <span id="nav-completion-pct">0%</span>
+          <span class="hidden md:inline text-[#B8C7E0]">Done</span>
+        </button>
+
+        <button onclick="toggleMobileMenu()" aria-label="Open Menu" class="xl:hidden p-2 rounded-xl bg-[#1C2942] border border-cyan-400/30 text-[#00D9FF]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-drawer" class="hidden xl:hidden px-4 pb-4 pt-2 border-t border-cyan-400/20 space-y-1 bg-[#111B32]">
+      <button onclick="navigate('home'); toggleMobileMenu();" data-nav="home" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">Home</button>
+      <button onclick="navigate('projects'); toggleMobileMenu();" data-nav="projects" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">Robot Projects (15)</button>
+      <button onclick="navigate('build'); toggleMobileMenu();" data-nav="build" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">Build Lab (8-Step Workspace)</button>
+      <button onclick="navigate('ai'); toggleMobileMenu();" data-nav="ai" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">AI Training</button>
+      <button onclick="navigate('mentor'); toggleMobileMenu();" data-nav="mentor" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">AI Mentor</button>
+      <button onclick="navigate('sim'); toggleMobileMenu();" data-nav="sim" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">Simulation</button>
+      <button onclick="navigate('progress'); toggleMobileMenu();" data-nav="progress" class="nav-link block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold">My Progress</button>
+      <button onclick="openComponentLibraryModal(); toggleMobileMenu();" class="block w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-[#00D9FF]">Open Component Library</button>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION VIEWPORT -->
+  <main id="app-viewport" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 min-h-[calc(100vh-140px)]"></main>
+
+  <!-- FUTURISTIC FOOTER -->
+  <footer class="relative z-10 glass-card-strong border-t border-cyan-400/20 mt-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00D9FF] to-[#8257FF] flex items-center justify-center text-slate-950 font-display font-black text-xs">RF</div>
+        <div>
+          <div class="font-display font-bold text-sm tracking-wider gradient-text">ROBOFORGE</div>
+          <div class="text-xs text-[#7C92B8]">Futuristic 3D Robotics & Edge AI Engineering Laboratory</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-5 text-xs font-medium text-[#B8C7E0]">
+        <button onclick="navigate('home')" class="hover:text-[#00D9FF] transition">Home</button>
+        <button onclick="navigate('projects')" class="hover:text-[#00D9FF] transition">15 Robot Projects</button>
+        <button onclick="navigate('build')" class="hover:text-[#00D9FF] transition">8-Step Build Lab</button>
+        <button onclick="navigate('ai')" class="hover:text-[#00D9FF] transition">AI Training</button>
+        <button onclick="navigate('sim')" class="hover:text-[#00D9FF] transition">3D Simulation</button>
+        <button onclick="openComponentLibraryModal()" class="text-[#00D9FF] hover:underline">Component Library</button>
+      </div>
+
+      <div class="text-xs font-mono text-[#7C92B8]">
+        Three.js WebGL • Edge AI Studio • v3.0
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- ROBOFORGE 3D ENGINE, 15 ROBOTS, 8-STEP BUILD LAB, AI STUDIO & SIMULATOR -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. ELECTRONIC COMPONENT LIBRARY (12 CORE HARDWARE MODULES)
+    // -------------------------------------------------------------------------
+    const COMPONENTS = [
+      { id: 'arduino_uno', name: 'Arduino Uno', group: 'Controllers', volt: '5V Logic', pins: '14 Digital / 6 Analog / PWM', color: '#00D9FF', desc: 'ATmega328P microcontroller board engineered for reliable real-time motor PWM control, analog sensor acquisition, and beginner robotics.' },
+      { id: 'esp32', name: 'ESP32', group: 'Controllers', volt: '3.3V Logic', pins: 'Dual-Core 240MHz + Wi-Fi/BLE', color: '#38BDF8', desc: 'Dual-core 32-bit microcontroller with vector instructions optimized for running quantized INT8 Edge AI models and wireless telemetry.' },
+      { id: 'raspberry_pi', name: 'Raspberry Pi', group: 'Controllers', volt: '5V / 3.3V GPIO', pins: 'Quad-Core + CSI Camera + USB', color: '#EC4899', desc: 'Embedded Linux edge computer capable of high-resolution OpenCV vision pipelines, neural network inference, and autonomous navigation.' },
+      { id: 'ultrasonic', name: 'Ultrasonic Sensor', group: 'Sensors', volt: '5V (3.3V Echo Div)', pins: 'VCC, TRIG, ECHO, GND', color: '#00D9FF', desc: 'HC-SR04 40kHz acoustic rangefinder measuring obstacle distance from 2 cm to 400 cm via pulse-echo timing.' },
+      { id: 'ir_sensor', name: 'IR Sensor', group: 'Sensors', volt: '3.3V – 5V', pins: 'VCC, GND, DOUT, AOUT', color: '#10B981', desc: 'Infrared emitter-photodiode reflectance array for high-speed line tracking, edge drop-off detection, and flame/thermal sensing.' },
+      { id: 'servo', name: 'Servo Motor', group: 'Motors', volt: '4.8V – 6.0V', pins: 'PWM Signal, VCC, GND', color: '#8257FF', desc: 'Closed-loop geared actuator providing 0°–180° precision angular positioning for robotic arm joints, camera gimbals, and grippers.' },
+      { id: 'dc_motor', name: 'DC Motor', group: 'Motors', volt: '6V – 12V', pins: 'M+ / M- Terminals', color: '#3B82F6', desc: 'High-torque brushed/brushless geared drive motor for wheeled rovers, tracked platforms, and thruster propulsion.' },
+      { id: 'motor_driver', name: 'Motor Driver', group: 'Power', volt: '5V – 12V VMOT', pins: 'IN1-4, ENA/B, OUT1-4', color: '#A855F7', desc: 'Dual H-Bridge power stage (L298N / TB6612) isolating sensitive microcontroller pins from high-current motor loads.' },
+      { id: 'led', name: 'LED', group: 'Sensors', volt: '2.0V – 3.3V', pins: 'Anode (+), Cathode (-)', color: '#F43F5E', desc: 'High-brightness status telemetry emitter, UV sterilization array, or optical spotlight beacon.' },
+      { id: 'battery', name: 'Battery', group: 'Power', volt: '7.4V – 11.1V LiPo', pins: 'V+ (Red), GND (Black)', color: '#FACC15', desc: 'High-discharge Lithium-Polymer battery pack supplying portable energy through step-down voltage regulators.' },
+      { id: 'camera', name: 'Camera Module', group: 'Sensors', volt: '3.3V MIPI CSI', pins: 'CSI Ribbon / I2C SCCB', color: '#F472B6', desc: 'Wide-angle CMOS optical sensor streaming real-time RGB frames for object classification, solar/crop inspection, and night vision.' },
+      { id: 'breadboard', name: 'Breadboard', group: 'Power', volt: 'Common Bus Rails', pins: '+3.3V / +5V / GND Strips', color: '#94A3B8', desc: 'Solderless prototyping bus matrix distributing clean power rails, common ground, and sensor pull-up resistors.' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. ALL 15 DISTINCT ROBOT PROJECTS (WITH CATEGORIES, DIFFICULTY & 3D SPECS)
+    // -------------------------------------------------------------------------
+    const ROBOTS = [
+      {
+        id: 'aura01',
+        code: 'AURA-01',
+        name: 'Humanoid Robot',
+        difficulty: 'Intermediate',
+        categories: ['Intermediate', 'AI Robotics'],
+        buildTime: '3.5 hrs',
+        accent: '#00D9FF',
+        shortDesc: 'Bipedal educational humanoid with glowing optical visor, articulated arms, and chest arc-telemetry core.',
+        requiredParts: ['esp32', 'servo', 'motor_driver', 'ultrasonic', 'battery', 'breadboard'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'esp32', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'esp32', to: 'servo', type: 'SIGNAL' },
+          { from: 'esp32', to: 'ultrasonic', type: 'SIGNAL' }
+        ],
+        codeCpp: `// AURA-01 Humanoid Kinematics & Gesture Controller (ESP32)
+#include <ESP32Servo.h>
+Servo shoulderR, headPan;
+const int TRIG = 4, ECHO = 5;
+
+void setup() {
+  Serial.begin(115200);
+  shoulderR.attach(18);
+  headPan.attach(19);
+  pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT);
+  shoulderR.write(90);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  float dist = pulseIn(ECHO, HIGH) * 0.034 / 2.0;
+  if (dist > 0 && dist < 45.0) {
+    headPan.write(115);
+    shoulderR.write(150); // Greeting wave
+    delay(350);
+    shoulderR.write(90);
+  }
+}`
+      },
+      {
+        id: 'terrax4',
+        code: 'TERRA-X4',
+        name: 'Four-Wheel Rover Robot',
+        difficulty: 'Beginner',
+        categories: ['Beginner', 'Autonomous Robots'],
+        buildTime: '2.0 hrs',
+        accent: '#3B82F6',
+        shortDesc: 'All-terrain 4WD planetary exploration rover with rocker-bogie suspension wheels and elevated sensor mast.',
+        requiredParts: ['arduino_uno', 'dc_motor', 'motor_driver', 'ultrasonic', 'battery', 'led'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'arduino_uno', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'motor_driver', to: 'dc_motor', type: 'VCC' },
+          { from: 'arduino_uno', to: 'ultrasonic', type: 'SIGNAL' }
+        ],
+        codeCpp: `// TERRA-X4 4WD Planetary Rover Drive (Arduino Uno)
+const int ENA = 5, IN1 = 7, IN2 = 8, ENB = 6, IN3 = 9, IN4 = 10;
+void setup() {
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  pinMode(ENB, OUTPUT); pinMode(IN3, OUTPUT); pinMode(IN4, OUTPUT);
+}
+void loop() {
+  analogWrite(ENA, 200); analogWrite(ENB, 200);
+  digitalWrite(IN1, HIGH); digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH); digitalWrite(IN4, LOW);
+}`
+      },
+      {
+        id: 'kinetix6',
+        code: 'KINETIX-6',
+        name: 'Robotic Arm',
+        difficulty: 'Advanced',
+        categories: ['Advanced', 'Industrial Robotics'],
+        buildTime: '4.0 hrs',
+        accent: '#8257FF',
+        shortDesc: '6-axis articulated industrial robotic manipulator with rotary waist base, dual boom, and parallel gripper.',
+        requiredParts: ['esp32', 'servo', 'motor_driver', 'battery', 'breadboard', 'led'],
+        requiredWires: [
+          { from: 'battery', to: 'breadboard', type: 'VCC' },
+          { from: 'breadboard', to: 'servo', type: 'VCC' },
+          { from: 'esp32', to: 'servo', type: 'SIGNAL' },
+          { from: 'esp32', to: 'led', type: 'SIGNAL' }
+        ],
+        codeCpp: `// KINETIX-6 6-Axis Pick & Place Inverse Kinematics (ESP32)
+#include <ESP32Servo.h>
+Servo waist, shoulder, gripper;
+void setup() {
+  waist.attach(13); shoulder.attach(12); gripper.attach(14);
+}
+void loop() {
+  waist.write(130); delay(400);
+  gripper.write(35); delay(400); // Grip part
+  waist.write(45); delay(400);
+  gripper.write(95); delay(500); // Release
+}`
+      },
+      {
+        id: 'tracelite',
+        code: 'TRACE-LITE',
+        name: 'Line Following Robot',
+        difficulty: 'Beginner',
+        categories: ['Beginner', 'Autonomous Robots'],
+        buildTime: '1.5 hrs',
+        accent: '#10B981',
+        shortDesc: 'High-speed aerodynamic track racer with front 5-channel IR reflectance array and PID steering.',
+        requiredParts: ['arduino_uno', 'ir_sensor', 'dc_motor', 'motor_driver', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'arduino_uno', to: 'ir_sensor', type: 'SIGNAL' },
+          { from: 'arduino_uno', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'motor_driver', to: 'dc_motor', type: 'VCC' }
+        ],
+        codeCpp: `// TRACE-LITE PID High-Speed Line Follower (Arduino Uno)
+const int IR_L = A0, IR_R = A1, ENA = 5, ENB = 6;
+void setup() { pinMode(ENA, OUTPUT); pinMode(ENB, OUTPUT); }
+void loop() {
+  int err = analogRead(IR_L) - analogRead(IR_R);
+  analogWrite(ENA, constrain(180 - err * 0.25, 0, 255));
+  analogWrite(ENB, constrain(180 + err * 0.25, 0, 255));
+}`
+      },
+      {
+        id: 'sonarbot',
+        code: 'SONAR-BOT',
+        name: 'Obstacle Avoidance Robot',
+        difficulty: 'Beginner',
+        categories: ['Beginner', 'Autonomous Robots'],
+        buildTime: '1.8 hrs',
+        accent: '#00D9FF',
+        shortDesc: 'Autonomous echolocation scout equipped with a servo-sweeping dual ultrasonic turret.',
+        requiredParts: ['arduino_uno', 'ultrasonic', 'servo', 'dc_motor', 'motor_driver', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'arduino_uno', to: 'ultrasonic', type: 'SIGNAL' },
+          { from: 'arduino_uno', to: 'servo', type: 'SIGNAL' },
+          { from: 'motor_driver', to: 'dc_motor', type: 'VCC' }
+        ],
+        codeCpp: `// SONAR-BOT Servo-Sweeping Obstacle Avoidance
+#include <Servo.h>
+Servo panServo;
+const int TRIG = 9, ECHO = 10;
+long readCm() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  return pulseIn(ECHO, HIGH) * 0.034 / 2;
+}
+void setup() { panServo.attach(11); pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT); }
+void loop() {
+  if (readCm() < 28) { panServo.write(35); delay(250); panServo.write(145); delay(250); panServo.write(90); }
+}`
+      },
+      {
+        id: 'optixai',
+        code: 'OPTIX-AI',
+        name: 'AI Vision Robot',
+        difficulty: 'Advanced',
+        categories: ['Advanced', 'AI Robotics'],
+        buildTime: '4.5 hrs',
+        accent: '#EC4899',
+        shortDesc: 'Tracked neural-vision rover with wide-angle HQ Camera Module and on-device INT8 object tracking.',
+        requiredParts: ['raspberry_pi', 'camera', 'motor_driver', 'dc_motor', 'battery', 'led'],
+        requiredWires: [
+          { from: 'battery', to: 'raspberry_pi', type: 'VCC' },
+          { from: 'camera', to: 'raspberry_pi', type: 'SIGNAL' },
+          { from: 'raspberry_pi', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'motor_driver', to: 'dc_motor', type: 'VCC' }
+        ],
+        codeCpp: `// OPTIX-AI Edge Vision Inference Loop (Raspberry Pi / ESP32-S3)
+#include <roboforge_edge_model.h>
+void classifyFrame(float *rgb) {
+  // Runs 96x96 INT8 CNN on live camera buffer
+  Serial.println("Vision Lock: Target Tracked @ 34 FPS");
+}`
+      },
+      {
+        id: 'nexusv',
+        code: 'NEXUS-V',
+        name: 'Voice Controlled Robot',
+        difficulty: 'Intermediate',
+        categories: ['Intermediate', 'AI Robotics'],
+        buildTime: '2.5 hrs',
+        accent: '#8257FF',
+        shortDesc: 'Conversational smart assistant robot with 12-LED acoustic halo ring and keyword-spotting neural engine.',
+        requiredParts: ['esp32', 'servo', 'led', 'breadboard', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'esp32', type: 'VCC' },
+          { from: 'esp32', to: 'led', type: 'SIGNAL' },
+          { from: 'esp32', to: 'servo', type: 'SIGNAL' },
+          { from: 'esp32', to: 'breadboard', type: 'GND' }
+        ],
+        codeCpp: `// NEXUS-V Offline Wake-Word & Acoustic Halo (ESP32)
+const int HALO_LED = 16;
+void setup() { Serial.begin(115200); pinMode(HALO_LED, OUTPUT); }
+void loop() {
+  digitalWrite(HALO_LED, HIGH);
+  Serial.println("Wake-Word Detected: EXECUTING_COMMAND");
+  delay(600);
+}`
+      },
+      {
+        id: 'agribot',
+        code: 'AGRI-BOT',
+        name: 'Smart Agriculture Robot',
+        difficulty: 'Intermediate',
+        categories: ['Intermediate', 'Autonomous Robots', 'Industrial Robotics'],
+        buildTime: '3.2 hrs',
+        accent: '#22C55E',
+        shortDesc: 'Crop-straddling precision farming rover with automated soil-moisture probe arm and mist sprayer.',
+        requiredParts: ['esp32', 'dc_motor', 'servo', 'motor_driver', 'camera', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'esp32', to: 'servo', type: 'SIGNAL' },
+          { from: 'esp32', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'camera', to: 'esp32', type: 'SIGNAL' }
+        ],
+        codeCpp: `// AGRI-BOT Soil Moisture Probe & Precision Sprayer (ESP32)
+#include <ESP32Servo.h>
+Servo soilProbeArm;
+void setup() { soilProbeArm.attach(15); Serial.begin(115200); }
+void loop() {
+  soilProbeArm.write(120); // Insert probe
+  delay(500);
+  int moisture = analogRead(34);
+  if (moisture < 1800) Serial.println("Soil Dry -> Activating Nozzle");
+  soilProbeArm.write(30);
+  delay(2000);
+}`
+      },
+      {
+        id: 'fireguard',
+        code: 'FIRE-GUARD',
+        name: 'Fire Detection Robot',
+        difficulty: 'Intermediate',
+        categories: ['Intermediate', 'Autonomous Robots'],
+        buildTime: '2.8 hrs',
+        accent: '#F97316',
+        shortDesc: 'Heat-shielded emergency response crawler with multi-angle IR flame sensors and rotary extinguisher turret.',
+        requiredParts: ['arduino_uno', 'ir_sensor', 'servo', 'dc_motor', 'motor_driver', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'arduino_uno', to: 'ir_sensor', type: 'SIGNAL' },
+          { from: 'arduino_uno', to: 'servo', type: 'SIGNAL' },
+          { from: 'motor_driver', to: 'dc_motor', type: 'VCC' }
+        ],
+        codeCpp: `// FIRE-GUARD Thermal Flame Localization & Suppression
+#include <Servo.h>
+Servo nozzleTurret;
+const int FLAME_PIN = A2;
+void setup() { nozzleTurret.attach(9); pinMode(FLAME_PIN, INPUT); }
+void loop() {
+  if (analogRead(FLAME_PIN) < 350) {
+    nozzleTurret.write(90);
+    Serial.println("ALERT: Flame Signature Locked -> Suppressing!");
+  }
+}`
+      },
+      {
+        id: 'medibot',
+        code: 'MEDI-BOT',
+        name: 'Healthcare Assistant Robot',
+        difficulty: 'Advanced',
+        categories: ['Advanced', 'AI Robotics', 'Autonomous Robots'],
+        buildTime: '4.2 hrs',
+        accent: '#06B6D4',
+        shortDesc: 'Clinical ward delivery robot with UV-sanitized medicine bays, vital-signs telemetry screen, and LiDAR ring.',
+        requiredParts: ['raspberry_pi', 'ultrasonic', 'dc_motor', 'motor_driver', 'led', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'raspberry_pi', type: 'VCC' },
+          { from: 'raspberry_pi', to: 'ultrasonic', type: 'SIGNAL' },
+          { from: 'raspberry_pi', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'raspberry_pi', to: 'led', type: 'SIGNAL' }
+        ],
+        codeCpp: `// MEDI-BOT Autonomous Ward Navigation & UV Bay Lock
+void setup() { Serial.begin(115200); }
+void loop() {
+  Serial.println("Delivering Sterile Payload -> Ward B-04");
+  delay(1500);
+}`
+      },
+      {
+        id: 'cleanx',
+        code: 'CLEAN-X',
+        name: 'Automatic Cleaning Robot',
+        difficulty: 'Beginner',
+        categories: ['Beginner', 'Autonomous Robots'],
+        buildTime: '1.8 hrs',
+        accent: '#38BDF8',
+        shortDesc: 'Low-profile autonomous floor sweeper with twin counter-rotating edge brushes and 360° LiDAR turret.',
+        requiredParts: ['arduino_uno', 'ir_sensor', 'ultrasonic', 'dc_motor', 'motor_driver', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'arduino_uno', to: 'ir_sensor', type: 'SIGNAL' },
+          { from: 'arduino_uno', to: 'ultrasonic', type: 'SIGNAL' },
+          { from: 'motor_driver', to: 'dc_motor', type: 'VCC' }
+        ],
+        codeCpp: `// CLEAN-X Cliff-Safe Spiral Sweeper (Arduino Uno)
+const int CLIFF_IR = 2;
+void setup() { pinMode(CLIFF_IR, INPUT); Serial.begin(9600); }
+void loop() {
+  if (digitalRead(CLIFF_IR) == HIGH) Serial.println("Cliff Edge! Reversing...");
+}`
+      },
+      {
+        id: 'solarx',
+        code: 'SOLAR-X',
+        name: 'Solar Tracking Robot',
+        difficulty: 'Beginner',
+        categories: ['Beginner', 'Industrial Robotics'],
+        buildTime: '1.6 hrs',
+        accent: '#EAB308',
+        shortDesc: 'Dual-axis azimuth/elevation heliostat platform with monocrystalline photovoltaic array and optical sensors.',
+        requiredParts: ['arduino_uno', 'servo', 'ir_sensor', 'breadboard', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'breadboard', type: 'VCC' },
+          { from: 'arduino_uno', to: 'servo', type: 'SIGNAL' },
+          { from: 'arduino_uno', to: 'ir_sensor', type: 'SIGNAL' },
+          { from: 'breadboard', to: 'servo', type: 'VCC' }
+        ],
+        codeCpp: `// SOLAR-X Dual-Axis Maximum Power Point Sun Tracker
+#include <Servo.h>
+Servo azServo, elServo;
+void setup() { azServo.attach(9); elServo.attach(10); }
+void loop() {
+  int east = analogRead(A0), west = analogRead(A1);
+  azServo.write(constrain(90 + (east - west) / 15, 15, 165));
+  delay(100);
+}`
+      },
+      {
+        id: 'dronex',
+        code: 'DRONE-X',
+        name: 'Smart Drone',
+        difficulty: 'Advanced',
+        categories: ['Advanced', 'AI Robotics', 'Autonomous Robots'],
+        buildTime: '4.8 hrs',
+        accent: '#A855F7',
+        shortDesc: 'Carbon-fiber quadcopter UAV with 4 high-KV brushless rotors, optical-flow camera, and telemetry beacon.',
+        requiredParts: ['esp32', 'dc_motor', 'motor_driver', 'camera', 'ultrasonic', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'esp32', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'camera', to: 'esp32', type: 'SIGNAL' },
+          { from: 'esp32', to: 'ultrasonic', type: 'SIGNAL' }
+        ],
+        codeCpp: `// DRONE-X Quadcopter Altitude Hold & Optical Flow Stabilization
+void setup() { Serial.begin(115200); }
+void loop() {
+  Serial.println("UAV Hover Hold: Alt=1.50m | Roll=0.1° | Pitch=-0.2°");
+  delay(500);
+}`
+      },
+      {
+        id: 'aquabot',
+        code: 'AQUA-BOT',
+        name: 'Underwater Robot',
+        difficulty: 'Advanced',
+        categories: ['Advanced', 'Industrial Robotics'],
+        buildTime: '5.0 hrs',
+        accent: '#00D9FF',
+        shortDesc: 'Hydrodynamic remotely operated subsea ROV with twin buoyancy pontoons, 4 ducted thrusters, and dome camera.',
+        requiredParts: ['raspberry_pi', 'dc_motor', 'motor_driver', 'camera', 'led', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'motor_driver', type: 'VCC' },
+          { from: 'raspberry_pi', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'camera', to: 'raspberry_pi', type: 'SIGNAL' },
+          { from: 'raspberry_pi', to: 'led', type: 'SIGNAL' }
+        ],
+        codeCpp: `// AQUA-BOT 4-Thruster Vectored Subsea ROV Controller
+void setup() { Serial.begin(115200); }
+void loop() {
+  Serial.println("ROV Depth: 4.2m | Spotlights: 85% | Thrusters: BALANCED");
+  delay(800);
+}`
+      },
+      {
+        id: 'securityx',
+        code: 'SECURITY-X',
+        name: 'Smart Surveillance Robot',
+        difficulty: 'Intermediate',
+        categories: ['Intermediate', 'AI Robotics', 'Autonomous Robots'],
+        buildTime: '3.0 hrs',
+        accent: '#8257FF',
+        shortDesc: '6-wheel armored patrol unit with telescoping 360° PTZ night-vision camera dome and perimeter radar.',
+        requiredParts: ['raspberry_pi', 'camera', 'ultrasonic', 'dc_motor', 'motor_driver', 'battery'],
+        requiredWires: [
+          { from: 'battery', to: 'raspberry_pi', type: 'VCC' },
+          { from: 'camera', to: 'raspberry_pi', type: 'SIGNAL' },
+          { from: 'raspberry_pi', to: 'motor_driver', type: 'SIGNAL' },
+          { from: 'raspberry_pi', to: 'ultrasonic', type: 'SIGNAL' }
+        ],
+        codeCpp: `// SECURITY-X Autonomous Perimeter Patrol & Anomaly Detection
+void setup() { Serial.begin(115200); }
+void loop() {
+  Serial.println("Patrol Sector 03: Perimeter Clear | PTZ Dome Scanning");
+  delay(1000);
+}`
+      }
+    ];
+
+    const BUILD_STEPS = [
+      { num: 1, title: 'Select Components', short: 'Components' },
+      { num: 2, title: 'Assemble Robot Body', short: 'Body' },
+      { num: 3, title: 'Connect Sensors & Motors', short: 'Sensors/Motors' },
+      { num: 4, title: 'Connect Microcontroller', short: 'Controller' },
+      { num: 5, title: 'Write Robot Code', short: 'Code' },
+      { num: 6, title: 'Test Connections', short: 'Test' },
+      { num: 7, title: 'Train AI Model', short: 'Train AI' },
+      { num: 8, title: 'Simulate & Complete Robot', short: 'Complete' }
+    ];
+
+    const BADGES = [
+      { id: 'first_build', title: 'Circuit Pioneer', desc: 'Verified your first complete robot build', icon: '⚡' },
+      { id: 'humanoid_eng', title: 'Humanoid Architect', desc: 'Completed AURA-01 Humanoid Robot', icon: '🤖' },
+      { id: 'ai_visionary', title: 'Edge AI Specialist', desc: 'Trained & deployed an INT8 neural network', icon: '🧠' },
+      { id: 'sim_pilot', title: 'Autonomous Pilot', desc: 'Tested autonomous navigation in 3D Simulation', icon: '🛸' },
+      { id: 'industrial_pro', title: 'Industrial Automation', desc: 'Built KINETIX-6 Robotic Arm or SOLAR-X', icon: '🦾' },
+      { id: 'deep_explorer', title: 'Extreme Explorer', desc: 'Completed DRONE-X or AQUA-BOT ROV', icon: '🌊' },
+      { id: 'quiz_ace', title: 'Robotics Scholar', desc: 'Passed the Robotics Engineering Quiz', icon: '🎓' },
+      { id: 'master_forge', title: 'RoboForge Master', desc: 'Completed 5+ robots from scratch', icon: '🏆' }
+    ];
+
+    const QUIZ_BANK = [
+      {
+        q: 'Why must a Motor Driver (H-Bridge) sit between a microcontroller and DC Motors?',
+        opts: [
+          'Microcontroller GPIO pins supply ~20–40mA, whereas DC motors draw 500mA+ and induce back-EMF spikes.',
+          'DC motors require 240V AC household power.',
+          'Microcontrollers cannot output digital HIGH/LOW signals.'
+        ],
+        ans: 0
+      },
+      {
+        q: 'What does INT8 Quantization achieve when exporting a model from Edge AI Training?',
+        opts: [
+          'It deletes all sensor calibration data.',
+          'It compresses 32-bit weights to 8-bit integers for ~4x lower RAM/Flash usage and millisecond inference.',
+          'It disables the camera module.'
+        ],
+        ans: 1
+      },
+      {
+        q: 'How does an HC-SR04 Ultrasonic Sensor compute obstacle distance?',
+        opts: [
+          'By measuring ambient humidity.',
+          'By timing a 40kHz sound echo round-trip and multiplying by speed of sound / 2.',
+          'By counting motor wheel revolutions.'
+        ],
+        ans: 1
+      },
+      {
+        q: 'What is the purpose of connecting a common GND wire between the Battery, Motor Driver, and ESP32/Arduino?',
+        opts: [
+          'To establish a shared 0V electrical reference so PWM and sensor signals are read accurately.',
+          'To increase battery voltage from 7.4V to 24V.',
+          'To cool down the LEDs.'
+        ],
+        ans: 0
+      },
+      {
+        q: 'Which sensor arrangement allows a Line Following Robot (TRACE-LITE) to detect curve direction smoothly?',
+        opts: [
+          'A single barometer mounted on top.',
+          'A multi-channel underside IR emitter/photodiode reflectance array.',
+          'An underwater pressure gauge.'
+        ],
+        ans: 1
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. PERSISTENT LOCALSTORAGE STATE
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'roboforge_v3_state';
+    const defaultProgress = {
+      studentName: 'Aarav Sharma',
+      xp: 240,
+      favorites: ['aura01', 'terrax4', 'optixai'],
+      completedRobots: ['terrax4'],
+      robotSteps: {
+        terrax4: [1, 2, 3, 4, 5, 6, 7, 8],
+        aura01: [1, 2]
+      },
+      aiTrained: false,
+      aiAccuracy: 95.4,
+      aiDeployed: false,
+      quizPassed: false,
+      buildMinutes: 72,
+      unlockedBadges: ['first_build']
+    };
+
+    let state = {
+      route: 'home',
+      heroRobotId: 'aura01',
+      heroExplode: 0,
+      heroHighlight: 'All',
+      heroSelectedPart: null,
+      projectSearch: '',
+      projectFilter: 'All',
+      // Build Lab state
+      buildRobotId: 'aura01',
+      buildStep: 1,
+      workbenchParts: [
+        { uid: 'wb1', compId: 'esp32', x: 230, y: 120 },
+        { uid: 'wb2', compId: 'battery', x: 55, y: 55 }
+      ],
+      workbenchWires: [
+        { from: 'battery', to: 'esp32', type: 'VCC' }
+      ],
+      wireSource: null,
+      wireType: 'SIGNAL',
+      selectedMcu: 'esp32',
+      codeOutput: 'Ready to compile & verify robot firmware...',
+      // AI Studio state
+      aiStep: 1,
+      aiSamples: { Clear_Path: 16, Obstacle_Front: 14, Turn_Left: 12, Target_Lock: 11 },
+      aiEpochs: 35,
+      aiLearningRate: 0.005,
+      aiTraining: false,
+      aiTrainPct: 100,
+      aiTestDist: 28,
+      // AI Mentor Chat
+      chatHistory: [
+        {
+          role: 'ai',
+          text: 'Welcome to RoboForge Laboratory! I am your AI Robotics Engineering Mentor. Select any of our 15 robots, and I can guide you step-by-step through wiring, PWM control, sensor calibration, C++/Python firmware, or Edge AI training.'
+        }
+      ],
+      // 3D Simulation Arena state
+      simRobotId: 'aura01',
+      simRunning: true,
+      simAutoMode: true,
+      simTelemetry: {
+        x: 0,
+        z: 2.3,
+        rotY: 0,
+        sonarCm: 138,
+        rpm: 165,
+        batteryPct: 94,
+        aiClass: 'Clear_Path',
+        aiConf: 96.8,
+        loopHz: 62,
+        logs: ['[SYS] RoboForge 3D Physics & Sensor Engine initialized.']
+      },
+      keys: {},
+      thumbnails: {},
+      progress: loadProgress()
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...defaultProgress, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...defaultProgress };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+      } catch (e) {}
+      updateTopBadges();
+    }
+
+    function updateTopBadges() {
+      const favEl = document.getElementById('nav-fav-count');
+      const pctEl = document.getElementById('nav-completion-pct');
+      if (favEl) favEl.textContent = state.progress.favorites.length;
+      const overallPct = Math.round((state.progress.completedRobots.length / ROBOTS.length) * 100);
+      if (pctEl) pctEl.textContent = overallPct + '%';
+    }
+
+    function getRobotCompletionPct(robotId) {
+      if (state.progress.completedRobots.includes(robotId)) return 100;
+      const steps = state.progress.robotSteps[robotId] || [];
+      return Math.round((steps.length / 8) * 100);
+    }
+
+    function awardXP(amount, badgeId = null) {
+      state.progress.xp += amount;
+      if (badgeId && !state.progress.unlockedBadges.includes(badgeId)) {
+        state.progress.unlockedBadges.push(badgeId);
+        const b = BADGES.find(x => x.id === badgeId);
+        if (b) showToast(`Achievement Unlocked: ${b.icon} ${b.title}`, `+${amount} XP added to your profile`);
+      } else {
+        showToast(`+${amount} XP Earned`, 'Progress saved to your Robotics Lab record.');
+      }
+      if (state.progress.completedRobots.length >= 5 && !state.progress.unlockedBadges.includes('master_forge')) {
+        state.progress.unlockedBadges.push('master_forge');
+      }
+      saveProgress();
+    }
+
+    setInterval(() => {
+      state.progress.buildMinutes += 1;
+      saveProgress();
+    }, 60000);
+
+    // -------------------------------------------------------------------------
+    // 4. UI UTILITIES: TOASTS, MODALS, NAVIGATION
+    // -------------------------------------------------------------------------
+    function showToast(title, subtitle) {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto glass-card-strong px-4 py-3 rounded-2xl border border-cyan-400/45 shadow-2xl max-w-xs transition-all duration-300';
+      el.innerHTML = `
+        <div class="text-xs font-bold text-[#00D9FF]">${title}</div>
+        <div class="text-[11px] text-[#B8C7E0] mt-0.5">${subtitle}</div>
+      `;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(14px)';
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-content').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      if (window._modalCleanup) {
+        try { window._modalCleanup(); } catch (e) {}
+        window._modalCleanup = null;
+      }
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-drawer').classList.toggle('hidden');
+    }
+
+    let routeCleanups = [];
+    function registerCleanup(fn) { routeCleanups.push(fn); }
+    function runCleanups() {
+      routeCleanups.forEach(fn => { try { fn(); } catch (e) {} });
+      routeCleanups = [];
+    }
+
+    function navigate(route) {
+      runCleanups();
+      state.route = route;
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.nav === route;
+        btn.classList.toggle('bg-cyan-500/20', active);
+        btn.classList.toggle('text-[#00D9FF]', active);
+        btn.classList.toggle('border', active);
+        btn.classList.toggle('border-cyan-400/40', active);
+      });
+      renderCurrentRoute();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentRoute() {
+      const vp = document.getElementById('app-viewport');
+      if (state.route === 'home') renderHome(vp);
+      else if (state.route === 'projects') renderProjects(vp);
+      else if (state.route === 'build') renderBuildLab(vp);
+      else if (state.route === 'ai') renderAITraining(vp);
+      else if (state.route === 'mentor') renderAIMentor(vp);
+      else if (state.route === 'sim') renderSimulation(vp);
+      else if (state.route === 'progress') renderProgress(vp);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. PROCEDURAL THREE.JS 3D ROBOT FACTORY (ALL 15 ARTICULATED 3D MODELS)
+    // -------------------------------------------------------------------------
+    function tagPart(mesh, name, group, spec, explodeVec = [0, 0, 0]) {
+      mesh.userData = { partName: name, partGroup: group, partSpec: spec, explodeVec };
+      mesh.traverse(child => {
+        if (child.isMesh) {
+          child.userData = { partName: name, partGroup: group, partSpec: spec, explodeVec };
+        }
+      });
+      return mesh;
+    }
+
+    function buildRobotModel(robotId) {
+      const group = new THREE.Group();
+      const parts = [];
+      const animRefs = {};
+
+      const matSilver = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.68, roughness: 0.25 });
+      const matSlate = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.78, roughness: 0.32 });
+      const matDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.42 });
+      const matCyan = new THREE.MeshStandardMaterial({ color: 0x00d9ff, emissive: 0x00d9ff, emissiveIntensity: 1.35, roughness: 0.18 });
+      const matViolet = new THREE.MeshStandardMaterial({ color: 0x8257ff, emissive: 0x8257ff, emissiveIntensity: 1.25, roughness: 0.2 });
+      const matEmerald = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.15, roughness: 0.2 });
+      const matAmber = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.55, roughness: 0.3 });
+      const matRed = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.6, roughness: 0.28 });
+
+      const add = (mesh, name, grp, spec, exp) => {
+        tagPart(mesh, name, grp, spec, exp);
+        mesh.userData.basePos = mesh.position.clone();
+        group.add(mesh);
+        parts.push(mesh);
+        return mesh;
+      };
+
+      if (robotId === 'aura01') {
+        // 1. AURA-01 Humanoid Robot
+        const torso = new THREE.Group();
+        torso.position.set(0, 0.25, 0);
+        torso.add(new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.3, 0.65), matSilver));
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.68, 0.12), matSlate);
+        chest.position.set(0, 0.18, 0.34);
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 24), matCyan);
+        core.rotation.x = Math.PI / 2; core.position.set(0, 0.18, 0.38);
+        torso.add(chest, core);
+        add(torso, 'ESP32 Chest Core & Chassis', 'Controllers', 'Dual-core 240MHz MCU + 7.4V LiPo distribution', [0, 0, 0]);
+
+        const head = new THREE.Group();
+        head.position.set(0, 1.32, 0);
+        head.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.6, 0.66), matSilver));
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.22, 0.08), matCyan);
+        visor.position.set(0, 0.03, 0.33);
+        const antL = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.26, 10), matViolet);
+        antL.position.set(-0.34, 0.38, 0);
+        const antR = antL.clone(); antR.position.set(0.34, 0.38, 0);
+        head.add(visor, antL, antR);
+        add(head, 'Stereo Ultrasonic & Optical Visor', 'Sensors', 'HC-SR04 acoustic array + dual optical cameras', [0, 0.65, 0.15]);
+        animRefs.head = head;
+
+        const armL = new THREE.Group(); armL.position.set(-0.78, 0.72, 0);
+        const jL = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), matViolet);
+        const uL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.92, 16), matSilver); uL.position.y = -0.45;
+        const hL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.2), matCyan); hL.position.y = -0.96;
+        armL.add(jL, uL, hL);
+        add(armL, 'Left 3-DOF Servo Arm', 'Motors', 'MG996R high-torque shoulder & elbow servos', [-0.65, 0.15, 0]);
+        animRefs.armL = armL;
+
+        const armR = new THREE.Group(); armR.position.set(0.78, 0.72, 0);
+        const jR = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), matViolet);
+        const uR = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.92, 16), matSilver); uR.position.y = -0.45;
+        const hR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.2), matCyan); hR.position.y = -0.96;
+        armR.add(jR, uR, hR);
+        add(armR, 'Right 3-DOF Servo Arm', 'Motors', 'Articulated manipulator with PWM feedback', [0.65, 0.15, 0]);
+        animRefs.armR = armR;
+
+        const legs = new THREE.Group(); legs.position.set(0, -0.98, 0);
+        [-0.32, 0.32].forEach(lx => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.12, 0.34), matSlate); leg.position.set(lx, 0, 0);
+          const knee = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.34, 16), matCyan); knee.rotation.z = Math.PI / 2; knee.position.set(lx, 0.05, 0.05);
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.16, 0.56), matSilver); foot.position.set(lx, -0.6, 0.1);
+          legs.add(leg, knee, foot);
+        });
+        add(legs, 'Bipedal Gait Leg Assembly', 'Motors', '6-Servo inverse-kinematics hip/knee/ankle drivetrain', [0, -0.55, 0]);
+
+      } else if (robotId === 'terrax4') {
+        // 2. TERRA-X4 Four-Wheel Rover Robot
+        const hull = new THREE.Group(); hull.position.set(0, -0.2, 0);
+        hull.add(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.38, 2.05), matSilver));
+        const topDeck = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.18, 1.45), matSlate); topDeck.position.y = 0.26;
+        const batPack = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.2, 0.45), matViolet); batPack.position.set(0, 0.32, -0.55);
+        hull.add(topDeck, batPack);
+        add(hull, 'Arduino Uno & Aluminum Rover Deck', 'Controllers', 'ATmega328P + L298N Dual H-Bridge + 7.4V LiPo', [0, 0, 0]);
+
+        const mast = new THREE.Group(); mast.position.set(0, 0.65, 0.52);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.85, 14), matSlate);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.24, 0.26), matSilver); head.position.y = 0.45;
+        const eyeL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.1, 16), matCyan); eyeL.rotation.x = Math.PI / 2; eyeL.position.set(-0.18, 0.45, 0.14);
+        const eyeR = eyeL.clone(); eyeR.position.set(0.18, 0.45, 0.14);
+        mast.add(pole, head, eyeL, eyeR);
+        add(mast, 'Elevated Ultrasonic & Stereo Mast', 'Sensors', 'HC-SR04 40kHz sonar + forward optical telemetry', [0, 0.65, 0.25]);
+        animRefs.turret = mast;
+
+        [[-0.92, -0.68, -0.55], [0.92, -0.68, 0.55], [-0.92, 0.68, -0.55], [0.92, 0.68, 0.55]].forEach(([wx, wz, ex], i) => {
+          const wGrp = new THREE.Group(); wGrp.position.set(wx, -0.42, wz);
+          const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.28, 22), matDark); tire.rotation.z = Math.PI / 2;
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.3, 14), matCyan); rim.rotation.z = Math.PI / 2;
+          wGrp.add(tire, rim);
+          add(wGrp, `DC Gear Drive Wheel #${i + 1}`, 'Motors', '12V 200RPM high-torque planetary gear motor', [ex, -0.25, 0]);
+        });
+
+      } else if (robotId === 'kinetix6') {
+        // 3. KINETIX-6 Robotic Arm
+        const base = new THREE.Group(); base.position.set(0, -1.15, 0);
+        base.add(new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.96, 0.34, 28), matSlate));
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.42, 24), matSilver); drum.position.y = 0.36;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.03, 12, 28), matViolet); ring.rotation.x = Math.PI / 2; ring.position.y = 0.56;
+        base.add(drum, ring);
+        add(base, 'Rotary Turret Base & ESP32 Controller', 'Controllers', '360° base waist servo + PWM servo driver', [0, -0.35, 0]);
+
+        const lowerArm = new THREE.Group(); lowerArm.position.set(0, -0.45, 0);
+        const j1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), matCyan);
+        const boom1 = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.2, 0.3), matSilver); boom1.position.y = 0.58;
+        lowerArm.add(j1, boom1);
+        add(lowerArm, 'Lower Shoulder Boom & Actuator', 'Motors', '25kg-cm metal-gear digital servo stage', [-0.35, 0.25, 0]);
+        animRefs.armL = lowerArm;
+
+        const upperArm = new THREE.Group(); upperArm.position.set(0, 0.72, 0.15);
+        const j2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), matViolet);
+        const boom2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.0, 0.22), matSlate); boom2.position.set(0, 0.35, 0.32); boom2.rotation.x = 0.65;
+        upperArm.add(j2, boom2);
+        add(upperArm, 'Forearm & Elbow Articulation', 'Motors', 'Dual-bearing precision linkage arm', [0.35, 0.55, 0.2]);
+
+        const gripper = new THREE.Group(); gripper.position.set(0, 1.32, 0.75);
+        const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.22, 16), matCyan); wrist.rotation.x = Math.PI / 2;
+        const jawL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.12), matSilver); jawL.position.set(-0.14, 0.05, 0.22);
+        const jawR = jawL.clone(); jawR.position.set(0.14, 0.05, 0.22);
+        gripper.add(wrist, jawL, jawR);
+        add(gripper, 'Parallel-Jaw End Effector Gripper', 'Sensors', 'Micro-servo claw with tactile force feedback', [0, 0.85, 0.55]);
+
+      } else if (robotId === 'tracelite') {
+        // 4. TRACE-LITE Line Following Robot
+        const chassis = new THREE.Group(); chassis.position.set(0, -0.32, 0);
+        chassis.add(new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.2, 1.75), matSlate));
+        const aero = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.22, 1.05), matSilver); aero.position.set(0, 0.18, -0.15);
+        const mcu = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.1, 0.65), matCyan); mcu.position.set(0, 0.32, -0.15);
+        chassis.add(aero, mcu);
+        add(chassis, 'Aerodynamic Chassis & Arduino Uno', 'Controllers', 'Lightweight carbon-composite frame + PID loop', [0, 0, 0]);
+
+        const irArray = new THREE.Group(); irArray.position.set(0, -0.42, 0.92);
+        irArray.add(new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.2), matDark));
+        [-0.44, -0.22, 0, 0.22, 0.44].forEach(ix => {
+          const led = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), matEmerald);
+          led.position.set(ix, -0.05, 0.04);
+          irArray.add(led);
+        });
+        add(irArray, '5-Channel Underside IR Sensor Array', 'Sensors', 'High-speed optical reflectance array (A0–A4)', [0, -0.3, 0.65]);
+
+        [[-0.78, -0.5], [0.78, 0.5]].forEach(([wx, ex], i) => {
+          const w = new THREE.Group(); w.position.set(wx, -0.36, -0.35);
+          const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.2, 22), matDark); tire.rotation.z = Math.PI / 2;
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.22, 14), matEmerald); hub.rotation.z = Math.PI / 2;
+          w.add(tire, hub);
+          add(w, `High-RPM N20 Micro Gear Motor #${i + 1}`, 'Motors', '600RPM differential sprint drive wheel', [ex, -0.2, 0]);
+        });
+
+      } else if (robotId === 'sonarbot') {
+        // 5. SONAR-BOT Obstacle Avoidance Robot
+        const base = new THREE.Group(); base.position.set(0, -0.36, 0);
+        base.add(new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.04, 0.34, 6), matSilver));
+        const board = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.55), matViolet); board.position.set(0, 0.22, -0.25);
+        base.add(board);
+        add(base, 'Hexagonal Chassis & Arduino Uno + L298N', 'Controllers', 'Compact indoor scout platform with H-bridge driver', [0, 0, 0]);
+
+        const turret = new THREE.Group(); turret.position.set(0, 0.12, 0.25);
+        const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.34, 0.14), matSlate);
+        const barrelL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.2, 18), matCyan); barrelL.rotation.x = Math.PI / 2; barrelL.position.set(-0.22, 0, 0.12);
+        const barrelR = barrelL.clone(); barrelR.position.set(0.22, 0, 0.12);
+        turret.add(pcb, barrelL, barrelR);
+        add(turret, 'Servo-Panning HC-SR04 Ultrasonic Turret', 'Sensors', '180° sweeping echolocation rangefinder', [0, 0.6, 0.35]);
+        animRefs.turret = turret;
+
+        [[-1.05, -0.45], [1.05, 0.45]].forEach(([wx, ex], i) => {
+          const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.22, 20), matDark);
+          w.rotation.z = Math.PI / 2; w.position.set(wx, -0.42, 0);
+          add(w, `Differential Drive Wheel #${i + 1}`, 'Motors', 'DC geared wheel with encoder feedback', [ex, -0.2, 0]);
+        });
+
+      } else if (robotId === 'optixai') {
+        // 6. OPTIX-AI AI Vision Robot
+        const chassis = new THREE.Group(); chassis.position.set(0, -0.35, 0);
+        chassis.add(new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.44, 1.65), matSlate));
+        const rpi = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.16, 0.65), matViolet); rpi.position.set(0, 0.28, -0.35);
+        chassis.add(rpi);
+        add(chassis, 'Tracked Chassis & Raspberry Pi 5 Core', 'Controllers', 'Quad-core Cortex-A76 edge computer + dual motor driver', [0, 0, 0]);
+
+        const gimbal = new THREE.Group(); gimbal.position.set(0, 0.38, 0.25);
+        gimbal.add(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.58, 0.52), matSilver));
+        const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.26, 24), matDark); lens.rotation.x = Math.PI / 2; lens.position.set(0, 0, 0.32);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 12, 24), matCyan); halo.position.set(0, 0, 0.45);
+        gimbal.add(lens, halo);
+        add(gimbal, 'Wide-Angle HQ Camera & Ring Light', 'Sensors', '12MP MIPI CSI optical sensor running INT8 CNN', [0, 0.65, 0.45]);
+        animRefs.head = gimbal;
+
+      } else if (robotId === 'nexusv') {
+        // 7. NEXUS-V Voice Controlled Robot
+        const base = new THREE.Group(); base.position.set(0, -0.42, 0);
+        base.add(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.88, 1.05, 28), matSilver));
+        const grille = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.82, 0.35, 28), matSlate); grille.position.y = -0.22;
+        base.add(grille);
+        add(base, 'Acoustic Speaker Base & ESP32-S3', 'Controllers', 'Dual-core neural audio DSP + 3W class-D speaker', [0, -0.35, 0]);
+
+        const head = new THREE.Group(); head.position.set(0, 0.58, 0);
+        head.add(new THREE.Mesh(new THREE.SphereGeometry(0.68, 28, 24), matSilver));
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.34, 0.26), matDark); visor.position.set(0, 0.02, 0.52);
+        const wave = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.08, 0.05), matCyan); wave.position.set(0, 0.02, 0.65);
+        head.add(visor, wave);
+        add(head, 'Pan-Tilt Display Head & Waveform Visor', 'Motors', '2-axis expressive neck servos + OLED face', [0, 0.35, 0.25]);
+        animRefs.head = head;
+
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.045, 12, 32), matViolet);
+        halo.rotation.x = Math.PI / 2; halo.position.set(0, 1.34, 0);
+        add(halo, '12-LED Beamforming Microphone Halo', 'Sensors', 'Far-field wake-word array with RGB status ring', [0, 0.85, 0]);
+        animRefs.halo = halo;
+
+      } else if (robotId === 'agribot') {
+        // 8. AGRI-BOT Smart Agriculture Robot
+        const gantry = new THREE.Group(); gantry.position.set(0, 0.15, 0);
+        gantry.add(new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.26, 1.85), matSilver));
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.95, 20), matEmerald); tank.rotation.z = Math.PI / 2; tank.position.set(0, 0.35, -0.35);
+        const solarTop = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.06, 1.1), matDark); solarTop.position.set(0, 0.62, 0.2);
+        gantry.add(tank, solarTop);
+        add(gantry, 'High-Clearance Crop Gantry & Tank', 'Controllers', 'ESP32 telemetry hub + pressurized nutrient tank', [0, 0.25, 0]);
+
+        const probe = new THREE.Group(); probe.position.set(0, -0.1, 0.65);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.14), matSlate); arm.position.y = -0.35;
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.25, 12), matCyan); tip.rotation.x = Math.PI; tip.position.y = -0.85;
+        probe.add(arm, tip);
+        add(probe, 'Servo Soil-Moisture Probe & NDVI Camera', 'Sensors', 'Capacitive moisture sensor + leaf health vision', [0, -0.35, 0.6]);
+
+        [[-0.85, -0.7], [0.85, -0.7], [-0.85, 0.7], [0.85, 0.7]].forEach(([wx, wz], i) => {
+          const strut = new THREE.Group(); strut.position.set(wx, -0.45, wz);
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 0.14), matSlate); leg.position.y = 0.2;
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 20), matDark); wheel.rotation.z = Math.PI / 2; wheel.position.y = -0.25;
+          strut.add(leg, wheel);
+          add(strut, `Crop-Row Strut Wheel #${i + 1}`, 'Motors', 'High-torque off-road agricultural drive wheel', [wx * 0.45, -0.35, 0]);
+        });
+
+      } else if (robotId === 'fireguard') {
+        // 9. FIRE-GUARD Fire Detection Robot
+        const body = new THREE.Group(); body.position.set(0, -0.32, 0);
+        body.add(new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.44, 1.85), matRed));
+        const shield = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.32, 0.14), matSilver); shield.position.set(0, 0.05, 0.95);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.85, 18), matSilver); cyl.rotation.x = Math.PI / 2; cyl.position.set(-0.38, 0.38, -0.25);
+        body.add(shield, cyl);
+        add(body, 'Heat-Shielded Hull & Extinguisher Tank', 'Controllers', 'Arduino Uno + thermal-insulated aluminum chassis', [0, 0, 0]);
+
+        const turret = new THREE.Group(); turret.position.set(0.15, 0.25, 0.25);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.24, 18), matSlate);
+        const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.65, 14), matCyan); nozzle.rotation.x = Math.PI / 2.3; nozzle.position.set(0, 0.18, 0.28);
+        turret.add(base, nozzle);
+        add(turret, 'Rotary Suppression Nozzle & IR Flame Array', 'Sensors', '5-channel 760nm–1100nm flame sensors + servo aim', [0, 0.65, 0.35]);
+        animRefs.turret = turret;
+
+      } else if (robotId === 'medibot') {
+        // 10. MEDI-BOT Healthcare Assistant Robot
+        const body = new THREE.Group(); body.position.set(0, -0.15, 0);
+        body.add(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 1.45, 28), matSilver));
+        const bay1 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.34, 0.22), matSlate); bay1.position.set(0, 0.15, 0.62);
+        const bay2 = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.34, 0.22), matSlate); bay2.position.set(0, -0.32, 0.62);
+        const uvStrip = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.05, 0.24), matViolet); uvStrip.position.set(0, 0.34, 0.62);
+        body.add(bay1, bay2, uvStrip);
+        add(body, 'UV-Sterilized Medicine Drawer Bays', 'Power', 'Dual electronically locked clinical compartments', [0, 0, 0]);
+
+        const screenHead = new THREE.Group(); screenHead.position.set(0, 0.92, 0.1);
+        screenHead.add(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.56, 0.24), matSlate));
+        const display = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.42, 0.04), matCyan); display.position.set(0, 0, 0.13);
+        screenHead.add(display);
+        add(screenHead, 'Raspberry Pi Vital-Signs Telemetry Console', 'Controllers', 'Touchscreen patient interface + hospital SLAM nav', [0, 0.65, 0.2]);
+        animRefs.head = screenHead;
+
+        const lidar = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.045, 12, 32), matCyan);
+        lidar.rotation.x = Math.PI / 2; lidar.position.set(0, -0.85, 0);
+        add(lidar, '360° LiDAR & Ultrasonic Safety Ring', 'Sensors', 'Zero-collision corridor navigation ring', [0, -0.45, 0]);
+
+      } else if (robotId === 'cleanx') {
+        // 11. CLEAN-X Automatic Cleaning Robot
+        const disc = new THREE.Group(); disc.position.set(0, -0.42, 0);
+        disc.add(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.18, 0.32, 36), matSlate));
+        const topRim = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.08, 0.06, 36), matSilver); topRim.position.y = 0.18;
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.03, 10, 32, Math.PI), matCyan); arc.rotation.x = Math.PI / 2; arc.position.y = 0.22;
+        disc.add(topRim, arc);
+        add(disc, 'Low-Profile Vacuum Chassis & Cliff IRs', 'Controllers', 'Arduino Uno + 4 underside cliff drop-off IR sensors', [0, 0, 0]);
+
+        const lidarDome = new THREE.Group(); lidarDome.position.set(0, -0.14, -0.15);
+        lidarDome.add(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.18, 22), matSilver));
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.28), matCyan);
+        lidarDome.add(eye);
+        add(lidarDome, '360° Spinning Laser LiDAR Turret', 'Sensors', 'Room boundary mapping & obstacle avoidance', [0, 0.55, 0]);
+        animRefs.turret = lidarDome;
+
+        [[-0.78, -0.45], [0.78, 0.45]].forEach(([bx, ex], i) => {
+          const brush = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 8), matEmerald);
+          brush.position.set(bx, -0.58, 0.72);
+          add(brush, `Counter-Rotating Edge Brush #${i + 1}`, 'Motors', 'Sweeps corner debris into central suction intake', [ex, -0.25, 0.35]);
+        });
+
+      } else if (robotId === 'solarx') {
+        // 12. SOLAR-X Solar Tracking Robot
+        const ped = new THREE.Group(); ped.position.set(0, -1.05, 0);
+        ped.add(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.88, 0.32, 24), matSlate));
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.95, 18), matSilver); post.position.y = 0.58;
+        ped.add(post);
+        add(ped, 'Azimuth Pedestal & Arduino Controller', 'Controllers', 'Dual-axis servo base + battery charge regulator', [0, -0.35, 0]);
+
+        const yoke = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.28, 0.28), matViolet);
+        yoke.position.set(0, -0.05, 0);
+        add(yoke, 'Elevation Tilt Servo Yoke', 'Motors', 'MG996R high-torque solar elevation actuator', [0, 0.15, 0]);
+
+        const panel = new THREE.Group(); panel.position.set(0, 0.32, 0); panel.rotation.x = -0.38;
+        panel.add(new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.08, 1.35), matSilver));
+        const cells = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.09, 1.22), matDark);
+        const gridLine1 = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.1, 0.03), matCyan);
+        const gridLine2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 1.22), matCyan);
+        panel.add(cells, gridLine1, gridLine2);
+        add(panel, 'Monocrystalline PV Panel & 4-Quad Optical Sensors', 'Sensors', '12W solar array + 4-quadrant irradiance photodiodes', [0, 0.65, 0]);
+        animRefs.panel = panel;
+
+      } else if (robotId === 'dronex') {
+        // 13. DRONE-X Smart Drone
+        const hub = new THREE.Group(); hub.position.set(0, 0.05, 0);
+        hub.add(new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.85), matSlate));
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.68), matSilver); canopy.position.y = 0.18;
+        const cam = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 16), matCyan); cam.position.set(0, -0.14, 0.28);
+        hub.add(canopy, cam);
+        add(hub, 'ESP32 Flight Controller & Optical-Flow Cam', 'Controllers', '6-axis IMU + downward optical flow stabilization', [0, 0, 0]);
+
+        const armAngles = [
+          [-0.78, -0.78, -0.45, -0.45],
+          [0.78, -0.78, 0.45, -0.45],
+          [-0.78, 0.78, -0.45, 0.45],
+          [0.78, 0.78, 0.45, 0.45]
+        ];
+        animRefs.rotors = [];
+        armAngles.forEach(([rx, rz, ex, ez], i) => {
+          const armGrp = new THREE.Group(); armGrp.position.set(rx, 0.05, rz);
+          const strut = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.09), matSlate);
+          strut.position.set(-rx * 0.42, 0, -rz * 0.42);
+          strut.rotation.y = (rx * rz > 0) ? -Math.PI / 4 : Math.PI / 4;
+          const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.16, 16), matViolet);
+          const guard = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.025, 10, 24), matCyan); guard.rotation.x = Math.PI / 2; guard.position.y = 0.08;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.02, 0.08), matSilver); blade.position.y = 0.11;
+          armGrp.add(strut, motor, guard, blade);
+          add(armGrp, `Brushless Rotor & Prop Guard #${i + 1}`, 'Motors', '2300KV brushless motor + 40A ESC', [ex, 0.25, ez]);
+          animRefs.rotors.push(blade);
+        });
+
+      } else if (robotId === 'aquabot') {
+        // 14. AQUA-BOT Underwater Robot
+        const hull = new THREE.Group(); hull.position.set(0, -0.05, 0);
+        hull.add(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 1.45), matAmber));
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.74, 1.52), matSlate);
+        frame.material = frame.material.clone(); frame.material.wireframe = true;
+        hull.add(frame);
+        add(hull, 'Subsea Pressure Hull & Raspberry Pi Core', 'Controllers', 'Waterproof acrylic enclosure + depth pressure sensor', [0, 0, 0]);
+
+        const dome = new THREE.Group(); dome.position.set(0, -0.05, 0.78);
+        dome.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), matCyan));
+        const lightL = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.14, 14), matSilver); lightL.rotation.x = Math.PI / 2; lightL.position.set(-0.42, 0.18, 0);
+        const lightR = lightL.clone(); lightR.position.set(0.42, 0.18, 0);
+        dome.add(lightL, lightR);
+        add(dome, 'Acrylic Camera Dome & Twin Subsea Spotlights', 'Sensors', 'Low-light wide-angle ROV vision + 1500-lumen LEDs', [0, 0.15, 0.65]);
+
+        [[-0.78, -0.45], [0.78, 0.45]].forEach(([tx, ex], i) => {
+          const thr = new THREE.Group(); thr.position.set(tx, -0.05, -0.35);
+          const duct = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 12, 20), matSlate);
+          const prop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.05), matCyan);
+          thr.add(duct, prop);
+          add(thr, `Vectored Ducted Thruster #${i + 1}`, 'Motors', 'Bidirectional brushless subsea thruster pod', [ex, 0, -0.25]);
+        });
+
+      } else {
+        // 15. SECURITY-X Smart Surveillance Robot
+        const hull = new THREE.Group(); hull.position.set(0, -0.28, 0);
+        hull.add(new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.46, 2.1), matSlate));
+        const armor = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.24, 1.55), matSilver); armor.position.y = 0.3;
+        hull.add(armor);
+        add(hull, 'Armored Patrol Hull & Raspberry Pi Core', 'Controllers', '6WD all-terrain chassis + encrypted telemetry', [0, 0, 0]);
+
+        const dome = new THREE.Group(); dome.position.set(0, 0.48, 0.32);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.55, 16), matSlate);
+        const camDome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 22, 22), matViolet); camDome.position.y = 0.38;
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.03, 10, 24), matCyan); ring.rotation.x = Math.PI / 2; ring.position.y = 0.28;
+        dome.add(mast, camDome, ring);
+        add(dome, '360° PTZ Night-Vision Camera Dome', 'Sensors', 'IR-illuminated pan-tilt-zoom perimeter camera', [0, 0.72, 0.25]);
+        animRefs.turret = dome;
+
+        [[-0.9, -0.72], [0.9, -0.72], [-0.9, 0], [0.9, 0], [-0.9, 0.72], [0.9, 0.72]].forEach(([wx, wz], i) => {
+          const w = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 18), matDark);
+          w.rotation.z = Math.PI / 2; w.position.set(wx, -0.45, wz);
+          add(w, `6WD Patrol Wheel #${i + 1}`, 'Motors', 'Independent high-torque curb-climbing drive wheel', [wx * 0.42, -0.25, 0]);
+        });
+      }
+
+      return { group, parts, animRefs };
+    }
+
+    // Generate authentic 3D PNG thumbnails for all 15 robots via offscreen WebGLRenderer
+    function generateAllRobotThumbnails() {
+      if (typeof THREE === 'undefined') return;
+      try {
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(320, 210);
+        const camera = new THREE.PerspectiveCamera(40, 320 / 210, 0.1, 50);
+        camera.position.set(1.85, 1.35, 3.6);
+        camera.lookAt(0, 0, 0);
+
+        ROBOTS.forEach(bot => {
+          const scene = new THREE.Scene();
+          scene.add(new THREE.AmbientLight(0xdbeafe, 1.0));
+          const key = new THREE.DirectionalLight(0x00d9ff, 1.5); key.position.set(3, 5, 4);
+          const rim = new THREE.DirectionalLight(0x8257ff, 1.3); rim.position.set(-4, 2, -3);
+          scene.add(key, rim);
+
+          const { group } = buildRobotModel(bot.id);
+          group.rotation.y = 0.42;
+          scene.add(group);
+          renderer.render(scene, camera);
+          state.thumbnails[bot.id] = renderer.domElement.toDataURL('image/png');
+        });
+        renderer.dispose();
+      } catch (e) {}
+    }
+
+    // Reusable Interactive Three.js 3D Stage (360° Orbit + Zoom + Exploded View + Highlight + Part Click)
+    function mountInteractiveThreeStage(containerEl, robotId, opts = {}) {
+      if (!containerEl || typeof THREE === 'undefined') return null;
+      containerEl.innerHTML = '';
+      const width = containerEl.clientWidth || 420;
+      const height = containerEl.clientHeight || 360;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+      let camZ = opts.zoom || 4.35;
+      camera.position.set(0, 0.55, camZ);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      containerEl.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+      const keyLight = new THREE.DirectionalLight(0x00d9ff, 1.45); keyLight.position.set(3.5, 5, 4);
+      const rimLight = new THREE.DirectionalLight(0x8257ff, 1.3); rimLight.position.set(-4, 2, -3);
+      scene.add(keyLight, rimLight);
+
+      // Holographic Pedestal
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(1.22, 1.38, 48),
+        new THREE.MeshBasicMaterial({ color: 0x00d9ff, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -1.62;
+      scene.add(ring);
+
+      let model = buildRobotModel(robotId);
+      scene.add(model.group);
+
+      let explodeFactor = opts.explode || 0;
+      let highlightGroup = opts.highlight || 'All';
+
+      function applyModelState() {
+        model.parts.forEach(p => {
+          const ev = p.userData.explodeVec || [0, 0, 0];
+          const bp = p.userData.basePos;
+          p.position.set(
+            bp.x + ev[0] * explodeFactor,
+            bp.y + ev[1] * explodeFactor,
+            bp.z + ev[2] * explodeFactor
+          );
+          const match = highlightGroup === 'All' || p.userData.partGroup === highlightGroup;
+          p.traverse(c => {
+            if (c.isMesh && c.material) {
+              c.material.transparent = !match;
+              c.material.opacity = match ? 1.0 : 0.18;
+            }
+          });
+        });
+      }
+      applyModelState();
+
+      // Pointer Drag 360° + Raycaster Part Click + Wheel Zoom
+      let dragging = false;
+      let moved = false;
+      let prevX = 0, prevY = 0;
+      let rotY = 0.35, rotX = 0.08;
+      const dom = renderer.domElement;
+      dom.style.cursor = 'grab';
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      const onDown = e => {
+        dragging = true;
+        moved = false;
+        const pt = e.touches ? e.touches[0] : e;
+        prevX = pt.clientX;
+        prevY = pt.clientY;
+        dom.style.cursor = 'grabbing';
+      };
+
+      const onMove = e => {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - prevX;
+        const dy = pt.clientY - prevY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        rotY += dx * 0.012;
+        rotX = Math.max(-0.65, Math.min(0.75, rotX + dy * 0.008));
+        prevX = pt.clientX;
+        prevY = pt.clientY;
+      };
+
+      const onUp = e => {
+        if (dragging && !moved && opts.onPartClick) {
+          const rect = dom.getBoundingClientRect();
+          const pt = e.changedTouches ? e.changedTouches[0] : e;
+          pointer.x = ((pt.clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((pt.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(model.group.children, true);
+          if (hits.length > 0 && hits[0].object.userData.partName) {
+            opts.onPartClick(hits[0].object.userData);
+          }
+        }
+        dragging = false;
+        dom.style.cursor = 'grab';
+      };
+
+      const onWheel = e => {
+        e.preventDefault();
+        camZ = Math.max(2.3, Math.min(7.2, camZ + e.deltaY * 0.004));
+        camera.position.z = camZ;
+      };
+
+      dom.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      dom.addEventListener('touchstart', onDown, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: true });
+      window.addEventListener('touchend', onUp);
+      dom.addEventListener('wheel', onWheel, { passive: false });
+
+      const onResize = () => {
+        if (!containerEl.clientWidth) return;
+        camera.aspect = containerEl.clientWidth / containerEl.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(containerEl.clientWidth, containerEl.clientHeight);
+      };
+      window.addEventListener('resize', onResize);
+
+      let frameId;
+      let t = 0;
+      function animate() {
+        frameId = requestAnimationFrame(animate);
+        t += 0.025;
+        if (!dragging && opts.autoRotate !== false) rotY += 0.006;
+        model.group.rotation.y = rotY;
+        model.group.rotation.x = rotX;
+        model.group.position.y = Math.sin(t) * 0.04;
+
+        if (model.animRefs.head) model.animRefs.head.rotation.y = Math.sin(t * 0.85) * 0.24;
+        if (model.animRefs.armR) model.animRefs.armR.rotation.x = Math.sin(t * 1.2) * 0.32;
+        if (model.animRefs.armL) model.animRefs.armL.rotation.x = -Math.sin(t * 1.2) * 0.24;
+        if (model.animRefs.turret) model.animRefs.turret.rotation.y = Math.sin(t * 1.3) * 0.48;
+        if (model.animRefs.halo) model.animRefs.halo.position.y = 1.34 + Math.sin(t * 2) * 0.05;
+        if (model.animRefs.rotors) model.animRefs.rotors.forEach(b => { b.rotation.y += 0.35; });
+
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      const cleanup = () => {
+        cancelAnimationFrame(frameId);
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onUp);
+        window.removeEventListener('resize', onResize);
+        renderer.dispose();
+      };
+      if (!opts.skipAutoCleanup) registerCleanup(cleanup);
+
+      return {
+        setExplode(val) { explodeFactor = val; applyModelState(); },
+        setHighlight(grp) { highlightGroup = grp; applyModelState(); },
+        zoomBy(delta) {
+          camZ = Math.max(2.3, Math.min(7.2, camZ + delta));
+          camera.position.z = camZ;
+        },
+        resetView() {
+          camZ = opts.zoom || 4.35;
+          camera.position.z = camZ;
+          rotY = 0.35;
+          rotX = 0.08;
+        },
+        cleanup
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. HOME PAGE (HERO + INTERACTIVE 3D ROBOT LAB + FEATURED 15 ROBOTS)
+    // -------------------------------------------------------------------------
+    function renderHome(root) {
+      const bot = ROBOTS.find(r => r.id === state.heroRobotId) || ROBOTS[0];
+      const overallPct = Math.round((state.progress.completedRobots.length / ROBOTS.length) * 100);
+
+      root.innerHTML = `
+        <div class="space-y-14 page-transition">
+          <!-- HERO SECTION -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-2">
+            <!-- Left Hero Copy -->
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#1C2942]/80 border border-cyan-400/35 text-xs font-mono text-[#00D9FF]">
+                <span class="w-2 h-2 rounded-full bg-[#00D9FF] animate-ping"></span>
+                <span>FUTURISTIC 3D ROBOTICS & EDGE AI LABORATORY</span>
+              </div>
+
+              <h1 class="font-display font-black text-3xl sm:text-5xl xl:text-[50px] leading-[1.12] tracking-tight text-white">
+                <span class="block">IMAGINE. BUILD.</span>
+                <span class="gradient-text block mt-1">PROGRAM. INNOVATE.</span>
+              </h1>
+
+              <p class="text-sm sm:text-base text-[#B8C7E0] leading-relaxed max-w-xl">
+                Turn your imagination into intelligent robots. Learn robotics from scratch with hands-on building, AI training and real-world projects.
+              </p>
+
+              <!-- Primary CTA Buttons -->
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <button onclick="navigate('build')" class="glow-btn-primary px-7 py-3.5 rounded-2xl text-sm">
+                  Start Building →
+                </button>
+                <button onclick="navigate('projects')" class="glow-btn-secondary px-7 py-3.5 rounded-2xl font-semibold text-sm">
+                  Explore Robots (15)
+                </button>
+              </div>
+
+              <!-- Laboratory Telemetry Metrics -->
+              <div class="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+                <div class="glass-card rounded-2xl p-3.5">
+                  <div class="font-display font-bold text-lg sm:text-xl text-[#00D9FF]">15 Robots</div>
+                  <div class="text-[11px] text-[#B8C7E0] mt-0.5">3D Articulated Models</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                  <div class="font-display font-bold text-lg sm:text-xl text-[#8257FF]">8 Steps</div>
+                  <div class="text-[11px] text-[#B8C7E0] mt-0.5">Guided Build Pipeline</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3.5">
+                  <div class="font-display font-bold text-lg sm:text-xl text-emerald-400">${overallPct}% Done</div>
+                  <div class="text-[11px] text-[#B8C7E0] mt-0.5">${state.progress.completedRobots.length}/15 Completed</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Interactive 3D Robot Stage -->
+            <div class="lg:col-span-6">
+              <div class="glass-card-strong rounded-3xl p-4 sm:p-5 relative overflow-hidden border border-cyan-400/35">
+                <!-- Top Bar: Active Specimen & Robot Selector -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-cyan-400/15">
+                  <div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#00D9FF]">INTERACTIVE 3D SPECIMEN</span>
+                    <div class="font-display font-bold text-sm sm:text-base text-white">${bot.code} · ${bot.name}</div>
+                  </div>
+                  <select onchange="state.heroRobotId=this.value; state.heroSelectedPart=null; renderHome(document.getElementById('app-viewport'));" class="rounded-xl bg-[#080F20] border border-cyan-400/40 px-3 py-1.5 text-xs font-semibold text-white focus:outline-none">
+                    ${ROBOTS.map(r => `<option value="${r.id}" ${r.id === bot.id ? 'selected' : ''}>${r.code} – ${r.name}</option>`).join('')}
+                  </select>
+                </div>
+
+                <!-- Component Group Filter + Zoom + Exploded View Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 text-[11px]">
+                  <div class="flex flex-wrap gap-1">
+                    ${['All', 'Sensors', 'Motors', 'Controllers'].map(grp => `
+                      <button onclick="setHeroHighlight('${grp}')" class="px-2.5 py-1 rounded-lg font-mono transition ${
+                        state.heroHighlight === grp
+                          ? 'bg-[#00D9FF] text-slate-950 font-bold'
+                          : 'bg-[#1C2942] text-[#B8C7E0] hover:text-white'
+                      }">
+                        ${grp}
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <div class="flex items-center gap-1.5 font-mono">
+                    <button onclick="window._heroStage && window._heroStage.zoomBy(-0.55)" class="px-2.5 py-1 rounded-lg bg-[#1C2942] border border-cyan-400/30 hover:border-cyan-400 text-[#00D9FF]">+</button>
+                    <button onclick="window._heroStage && window._heroStage.zoomBy(0.55)" class="px-2.5 py-1 rounded-lg bg-[#1C2942] border border-cyan-400/30 hover:border-cyan-400 text-[#00D9FF]">−</button>
+                    <button onclick="toggleHeroExplode()" class="px-2.5 py-1 rounded-lg border transition ${
+                      state.heroExplode > 0
+                        ? 'bg-[#8257FF] text-white border-violet-300 font-bold'
+                        : 'bg-[#1C2942] text-[#B8C7E0] border-violet-400/30'
+                    }">
+                      ${state.heroExplode > 0 ? 'Assemble' : 'Exploded View'}
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 3D Viewport with Soft Volumetric Light Behind Robot -->
+                <div class="relative h-[340px] sm:h-[385px] w-full robot-halo rounded-2xl my-2">
+                  <div id="hero-3d-canvas" class="w-full h-full"></div>
+
+                  <!-- Floating Electronic Component Badges -->
+                  <button onclick="openComponentLibraryModal('esp32')" class="hidden sm:flex float-1 absolute top-3 left-3 glass-card px-3 py-1.5 rounded-xl text-[11px] font-mono text-[#00D9FF] items-center gap-1.5 hover:border-cyan-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#00D9FF]"></span> ESP32 / Arduino MCU
+                  </button>
+                  <button onclick="openComponentLibraryModal('ultrasonic')" class="hidden sm:flex float-2 absolute top-3 right-3 glass-card px-3 py-1.5 rounded-xl text-[11px] font-mono text-violet-300 items-center gap-1.5 hover:border-violet-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#8257FF]"></span> Ultrasonic / LiDAR
+                  </button>
+                  <button onclick="openComponentLibraryModal('servo')" class="hidden sm:flex float-3 absolute bottom-12 left-3 glass-card px-3 py-1.5 rounded-xl text-[11px] font-mono text-emerald-300 items-center gap-1.5 hover:border-emerald-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Servo & DC Actuators
+                  </button>
+                  <button onclick="openComponentLibraryModal('camera')" class="hidden sm:flex float-4 absolute bottom-12 right-3 glass-card px-3 py-1.5 rounded-xl text-[11px] font-mono text-pink-300 items-center gap-1.5 hover:border-pink-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-pink-400"></span> AI Vision Sensor
+                  </button>
+
+                  <!-- Clicked 3D Part Telemetry Readout -->
+                  <div id="hero-part-readout" class="absolute bottom-2 left-1/2 -translate-x-1/2 w-[92%] glass-card px-3.5 py-2 rounded-xl text-center text-[11px] font-mono">
+                    ${state.heroSelectedPart
+                      ? `<span class="text-[#00D9FF] font-bold">${state.heroSelectedPart.partName}</span> <span class="text-[#7C92B8]">(${state.heroSelectedPart.partGroup})</span> — <span class="text-[#B8C7E0]">${state.heroSelectedPart.partSpec}</span>`
+                      : '<span class="text-[#B8C7E0]">Drag 360° to rotate • Scroll to zoom • Click any 3D robot component to inspect</span>'}
+                  </div>
+                </div>
+
+                <!-- Quick Action Footer -->
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-cyan-400/15">
+                  <button onclick="openRobotInspectorModal('${bot.id}')" class="text-xs font-semibold text-[#00D9FF] hover:underline">
+                    Open Full 3D Component Inspector →
+                  </button>
+                  <button onclick="startBuildingRobot('${bot.id}')" class="glow-btn-primary px-4 py-2 rounded-xl text-xs">
+                    Start Building ${bot.code}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- FEATURED ROBOT PROJECTS STRIP -->
+          <section class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span class="text-xs font-mono text-[#00D9FF] uppercase tracking-widest">15 ARTICULATED ENGINEERING BLUEPRINTS</span>
+                <h2 class="font-display font-bold text-xl sm:text-2xl mt-1">Featured Robotics Architectures</h2>
+              </div>
+              <button onclick="navigate('projects')" class="text-xs font-semibold text-[#00D9FF] hover:underline">View All 15 Robots →</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              ${ROBOTS.slice(0, 4).map(r => renderRobotCardHTML(r)).join('')}
+            </div>
+          </section>
+
+          <!-- 8-STEP ENGINEERING WORKFLOW OVERVIEW -->
+          <section class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-mono text-[#8257FF] uppercase tracking-widest">STRUCTURED HARDWARE + AI CURRICULUM</span>
+                <h2 class="font-display font-bold text-xl sm:text-2xl mt-1">8-Step From-Scratch Robot Building Pipeline</h2>
+              </div>
+              <button onclick="navigate('build')" class="glow-btn-secondary px-5 py-2.5 rounded-xl text-xs font-semibold">
+                Enter Build Lab →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              ${BUILD_STEPS.map(s => `
+                <div onclick="state.buildStep=${s.num}; navigate('build');" class="cursor-pointer p-3 rounded-2xl bg-[#111B32]/85 border border-cyan-400/20 hover:border-[#00D9FF] transition text-center">
+                  <div class="w-7 h-7 rounded-lg bg-cyan-500/15 text-[#00D9FF] font-display font-bold text-xs flex items-center justify-center mx-auto">
+                    0${s.num}
+                  </div>
+                  <div class="text-xs font-semibold mt-2 text-white leading-snug">${s.short}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+
+      window._heroStage = mountInteractiveThreeStage(document.getElementById('hero-3d-canvas'), bot.id, {
+        explode: state.heroExplode,
+        highlight: state.heroHighlight,
+        onPartClick: part => {
+          state.heroSelectedPart = part;
+          const el = document.getElementById('hero-part-readout');
+          if (el) {
+            el.innerHTML = `<span class="text-[#00D9FF] font-bold">${part.partName}</span> <span class="text-[#7C92B8]">(${part.partGroup})</span> — <span class="text-[#B8C7E0]">${part.partSpec}</span>`;
+          }
+        }
+      });
+    }
+
+    function setHeroHighlight(grp) {
+      state.heroHighlight = grp;
+      if (window._heroStage) window._heroStage.setHighlight(grp);
+      renderHome(document.getElementById('app-viewport'));
+    }
+
+    function toggleHeroExplode() {
+      state.heroExplode = state.heroExplode > 0 ? 0 : 1;
+      renderHome(document.getElementById('app-viewport'));
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. ROBOT PROJECTS PAGE (ALL 15 ROBOTS + FILTERS + SEARCH + 3D INSPECTOR)
+    // -------------------------------------------------------------------------
+    function toggleFavoriteRobot(robotId) {
+      const idx = state.progress.favorites.indexOf(robotId);
+      if (idx >= 0) {
+        state.progress.favorites.splice(idx, 1);
+        showToast('Removed from Favorites', `${robotId.toUpperCase()} removed from saved robots.`);
+      } else {
+        state.progress.favorites.push(robotId);
+        showToast('Saved to Favorites ♥', `${robotId.toUpperCase()} bookmarked in your lab.`);
+      }
+      saveProgress();
+      renderCurrentRoute();
+    }
+
+    function renderRobotCardHTML(bot) {
+      const isFav = state.progress.favorites.includes(bot.id);
+      const pct = getRobotCompletionPct(bot.id);
+      const isDone = pct === 100;
+      const thumb = state.thumbnails[bot.id];
+
+      return `
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 hover:border-[#00D9FF]/60 hover:-translate-y-1 transition duration-200 group">
+          <div class="space-y-3">
+            <!-- Top Badges & Favorite Heart -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase bg-[#111B32] text-[#00D9FF] border border-cyan-400/30">
+                  ${bot.difficulty}
+                </span>
+                <span class="text-[11px] font-mono text-[#7C92B8]">⏱ ${bot.buildTime}</span>
+              </div>
+              <button onclick="toggleFavoriteRobot('${bot.id}')" title="Save Favorite Robot" class="w-8 h-8 rounded-xl bg-[#111B32] border border-pink-400/25 flex items-center justify-center text-sm transition ${
+                isFav ? 'text-pink-400 border-pink-400/60' : 'text-[#7C92B8] hover:text-pink-300'
+              }">
+                ${isFav ? '♥' : '♡'}
+              </button>
+            </div>
+
+            <!-- 3D Rendered Robot Thumbnail -->
+            <div onclick="openRobotInspectorModal('${bot.id}')" class="cursor-pointer relative h-44 rounded-2xl bg-[#080F20] robot-halo border border-cyan-400/20 overflow-hidden flex items-center justify-center">
+              ${thumb
+                ? `<img src="${thumb}" alt="${bot.name}" class="w-full h-full object-contain group-hover:scale-105 transition duration-300" />`
+                : `<div class="font-display font-bold text-sm text-[#00D9FF]">${bot.code}</div>`}
+              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-[#080F20]/85 border border-cyan-400/30 text-[10px] font-mono text-[#00D9FF]">
+                3D Inspect
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <div>
+              <div class="text-[11px] font-mono text-[#8257FF] font-bold">${bot.code}</div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white group-hover:text-[#00D9FF] transition">${bot.name}</h3>
+              <p class="text-xs text-[#B8C7E0] mt-1 line-clamp-2 leading-relaxed">${bot.shortDesc}</p>
+            </div>
+
+            <!-- Required Components Pills -->
+            <div class="flex flex-wrap gap-1">
+              ${bot.requiredParts.map(pid => {
+                const c = COMPONENTS.find(x => x.id === pid);
+                return `<span class="px-2 py-0.5 rounded-md bg-[#111B32] border border-blue-500/20 text-[10px] font-mono text-[#B8C7E0]">${c ? c.name : pid}</span>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Completion Progress Bar + Action Buttons -->
+          <div class="space-y-3 pt-2 border-t border-cyan-400/15">
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10px] font-mono">
+                <span class="${isDone ? 'text-emerald-400 font-bold' : 'text-[#7C92B8]'}">${isDone ? '✓ Completed' : 'Build Progress'}</span>
+                <span class="text-[#00D9FF]">${pct}%</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-[#080F20] overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-[#00D9FF] to-[#8257FF]" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openRobotInspectorModal('${bot.id}')" class="glow-btn-secondary py-2.5 rounded-xl text-xs font-semibold">
+                View Details
+              </button>
+              <button onclick="startBuildingRobot('${bot.id}')" class="glow-btn-primary py-2.5 rounded-xl text-xs">
+                Start Building
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProjects(root) {
+      const filters = ['All', 'Beginner', 'Intermediate', 'Advanced', 'AI Robotics', 'Industrial Robotics', 'Autonomous Robots', 'Favorites'];
+      const q = state.projectSearch.trim().toLowerCase();
+
+      const filtered = ROBOTS.filter(bot => {
+        const matchesFilter =
+          state.projectFilter === 'All' ? true :
+          state.projectFilter === 'Favorites' ? state.progress.favorites.includes(bot.id) :
+          bot.categories.includes(state.projectFilter) || bot.difficulty === state.projectFilter;
+
+        const matchesSearch = !q ||
+          bot.name.toLowerCase().includes(q) ||
+          bot.code.toLowerCase().includes(q) ||
+          bot.shortDesc.toLowerCase().includes(q) ||
+          bot.requiredParts.some(p => p.includes(q));
+
+        return matchesFilter && matchesSearch;
+      });
+
+      root.innerHTML = `
+        <div class="space-y-7 page-transition">
+          <!-- Header & Search Bar -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-mono text-[#00D9FF] uppercase tracking-widest">ROBOTICS ENGINEERING CATALOG</span>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl mt-1">Explore All 15 Robot Projects</h1>
+              <p class="text-xs text-[#B8C7E0] mt-1">Inspect 3D exploded assemblies, filter by specialty, or launch any robot in the 8-step Build Lab.</p>
+            </div>
+
+            <div class="w-full lg:w-80">
+              <input
+                type="text"
+                value="${escapeHtml(state.projectSearch)}"
+                oninput="state.projectSearch=this.value; renderProjects(document.getElementById('app-viewport'));"
+                placeholder="Search robots, sensors, controllers..."
+                class="w-full rounded-2xl bg-[#080F20] border border-cyan-400/35 px-4 py-3 text-xs text-white placeholder-[#7C92B8] focus:outline-none focus:border-[#00D9FF]"
+              />
+            </div>
+          </div>
+
+          <!-- Category & Difficulty Filter Pills -->
+          <div class="flex flex-wrap gap-2">
+            ${filters.map(f => {
+              const active = state.projectFilter === f;
+              return `
+                <button onclick="state.projectFilter='${f}'; renderProjects(document.getElementById('app-viewport'));" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${
+                  active
+                    ? 'glow-btn-primary'
+                    : 'glass-card text-[#B8C7E0] hover:text-white hover:border-cyan-400/45'
+                }">
+                  ${f === 'Favorites' ? '♥ Favorites (' + state.progress.favorites.length + ')' : f}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Filtered 15-Robot Grid -->
+          ${filtered.length === 0
+            ? `<div class="glass-card rounded-3xl p-12 text-center space-y-3">
+                <div class="font-display font-bold text-lg text-[#00D9FF]">No matching robots found</div>
+                <p class="text-xs text-[#B8C7E0]">Try clearing your search or switching back to "All" projects.</p>
+                <button onclick="state.projectSearch=''; state.projectFilter='All'; renderProjects(document.getElementById('app-viewport'));" class="glow-btn-secondary px-5 py-2 rounded-xl text-xs font-semibold">Reset Filters</button>
+              </div>`
+            : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${filtered.map(bot => renderRobotCardHTML(bot)).join('')}
+              </div>`
+          }
+        </div>
+      `;
+    }
+
+    // Interactive 3D Robot Details & Exploded-View Modal
+    function openRobotInspectorModal(robotId) {
+      const bot = ROBOTS.find(r => r.id === robotId);
+      if (!bot) return;
+
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-start justify-between gap-3 border-b border-cyan-400/20 pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-[#00D9FF] font-bold">${bot.code}</span>
+                <span class="px-2 py-0.5 rounded bg-[#1C2942] text-[10px] font-mono text-violet-300">${bot.difficulty}</span>
+                <span class="text-[11px] font-mono text-[#7C92B8]">⏱ ${bot.buildTime}</span>
+              </div>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-white mt-1">${bot.name} — 3D Blueprint Inspector</h2>
+            </div>
+            <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-[#1C2942] border border-cyan-400/30 text-sm font-bold hover:text-[#00D9FF]">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Left Interactive 3D Viewport with Exploded Slider & Zoom -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="relative h-[330px] rounded-2xl bg-[#080F20] robot-halo border border-cyan-400/30 overflow-hidden">
+                <div id="modal-3d-stage" class="w-full h-full"></div>
+                <div class="absolute top-3 right-3 flex gap-1.5 font-mono text-xs">
+                  <button onclick="window._modalStage && window._modalStage.zoomBy(-0.55)" class="px-2.5 py-1 rounded-lg bg-[#1C2942]/90 border border-cyan-400/35 text-[#00D9FF]">Zoom +</button>
+                  <button onclick="window._modalStage && window._modalStage.zoomBy(0.55)" class="px-2.5 py-1 rounded-lg bg-[#1C2942]/90 border border-cyan-400/35 text-[#00D9FF]">Zoom −</button>
+                  <button onclick="window._modalStage && window._modalStage.resetView()" class="px-2.5 py-1 rounded-lg bg-[#1C2942]/90 border border-cyan-400/35 text-[#B8C7E0]">Reset</button>
+                </div>
+              </div>
+
+              <!-- Exploded View Slider + Component Group Highlight -->
+              <div class="glass-card rounded-2xl p-3.5 space-y-3">
+                <div class="flex items-center justify-between text-xs font-mono">
+                  <span class="text-[#00D9FF] font-bold">EXPLODED ASSEMBLY VIEW</span>
+                  <span id="modal-explode-val">0%</span>
+                </div>
+                <input type="range" min="0" max="100" value="0" oninput="document.getElementById('modal-explode-val').textContent=this.value+'%'; window._modalStage && window._modalStage.setExplode(this.value/100);" class="w-full accent-[#00D9FF]" />
+
+                <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px] font-mono">
+                  <span class="text-[#7C92B8] mr-1">Highlight:</span>
+                  ${['All', 'Sensors', 'Motors', 'Controllers', 'Power'].map(g => `
+                    <button onclick="window._modalStage && window._modalStage.setHighlight('${g}')" class="px-2.5 py-1 rounded-lg bg-[#111B32] hover:bg-cyan-500/20 border border-cyan-400/25 text-[#B8C7E0] hover:text-white">
+                      ${g}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Component Details & Build Launch -->
+            <div class="lg:col-span-5 space-y-4">
+              <p class="text-xs text-[#B8C7E0] leading-relaxed">${bot.shortDesc}</p>
+
+              <div id="modal-clicked-part" class="p-3.5 rounded-2xl bg-[#080F20] border border-violet-400/35 text-xs">
+                <div class="font-mono text-[10px] text-[#8257FF] uppercase">CLICK ANY 3D SUB-ASSEMBLY TO INSPECT</div>
+                <div class="font-bold text-white mt-1">Interactive 3D Part Telemetry Ready</div>
+                <div class="text-[#B8C7E0] mt-0.5">Click sensors, motors, or controllers directly on the 3D model to view pinout & engineering specs.</div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-xs font-mono text-[#00D9FF] uppercase">Required Electronic Components</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${bot.requiredParts.map(pid => {
+                    const c = COMPONENTS.find(x => x.id === pid);
+                    return `
+                      <div class="p-2.5 rounded-xl bg-[#111B32] border border-cyan-400/20 text-xs">
+                        <div class="font-bold text-white">${c ? c.name : pid}</div>
+                        <div class="text-[10px] font-mono text-[#7C92B8]">${c ? c.volt : ''}</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <button onclick="closeModal(); startBuildingRobot('${bot.id}');" class="w-full glow-btn-primary py-3 rounded-2xl text-xs">
+                Start Building ${bot.code} in 8-Step Lab →
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+
+      const stage = mountInteractiveThreeStage(document.getElementById('modal-3d-stage'), bot.id, {
+        skipAutoCleanup: true,
+        onPartClick: part => {
+          const box = document.getElementById('modal-clicked-part');
+          if (box) {
+            box.innerHTML = `
+              <div class="font-mono text-[10px] text-[#00D9FF] uppercase">${part.partGroup} MODULE</div>
+              <div class="font-bold text-white mt-0.5">${part.partName}</div>
+              <div class="text-[#B8C7E0] mt-0.5">${part.partSpec}</div>
+            `;
+          }
+        }
+      });
+      window._modalStage = stage;
+      window._modalCleanup = () => stage && stage.cleanup();
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. 8-STEP BUILD LAB WORKSPACE
+    // -------------------------------------------------------------------------
+    function startBuildingRobot(robotId) {
+      const bot = ROBOTS.find(r => r.id === robotId) || ROBOTS[0];
+      state.buildRobotId = bot.id;
+      state.buildStep = 1;
+      const mcu = bot.requiredParts.find(p => ['arduino_uno', 'esp32', 'raspberry_pi'].includes(p)) || 'esp32';
+      state.selectedMcu = mcu;
+      state.workbenchParts = [
+        { uid: 'wb_mcu', compId: mcu, x: 235, y: 125 },
+        { uid: 'wb_bat', compId: 'battery', x: 50, y: 55 }
+      ];
+      state.workbenchWires = [{ from: 'battery', to: mcu, type: 'VCC' }];
+      state.wireSource = null;
+      navigate('build');
+      showToast(`Build Lab Initialized: ${bot.code}`, 'Follow the 8 engineering steps to assemble & verify your robot.');
+    }
+
+    function completeCurrentBuildStep() {
+      const botId = state.buildRobotId;
+      if (!state.progress.robotSteps[botId]) state.progress.robotSteps[botId] = [];
+      if (!state.progress.robotSteps[botId].includes(state.buildStep)) {
+        state.progress.robotSteps[botId].push(state.buildStep);
+      }
+      if (state.buildStep < 8) {
+        state.buildStep += 1;
+        awardXP(35);
+      } else {
+        if (!state.progress.completedRobots.includes(botId)) {
+          state.progress.completedRobots.push(botId);
+        }
+        const badge =
+          botId === 'aura01' ? 'humanoid_eng' :
+          (botId === 'kinetix6' || botId === 'solarx') ? 'industrial_pro' :
+          (botId === 'dronex' || botId === 'aquabot') ? 'deep_explorer' : 'first_build';
+        awardXP(200, badge);
+      }
+      saveProgress();
+      renderBuildLab(document.getElementById('app-viewport'));
+    }
+
+    function renderBuildLab(root) {
+      const bot = ROBOTS.find(r => r.id === state.buildRobotId) || ROBOTS[0];
+      const doneSteps = state.progress.robotSteps[bot.id] || [];
+      const pct = getRobotCompletionPct(bot.id);
+
+      root.innerHTML = `
+        <div class="space-y-6 page-transition">
+          <!-- Top Robot Selector & Overall Step Completion -->
+          <div class="glass-card-strong rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono text-[#00D9FF] uppercase tracking-widest">8-STEP INTERACTIVE ASSEMBLY STUDIO</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 text-[11px] font-mono text-[#00D9FF]">${pct}% Complete</span>
+              </div>
+              <h1 class="font-display font-bold text-xl sm:text-2xl mt-1">${bot.code} – ${bot.name}</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <select onchange="startBuildingRobot(this.value)" class="rounded-xl bg-[#080F20] border border-cyan-400/40 px-3.5 py-2 text-xs font-semibold text-white focus:outline-none">
+                ${ROBOTS.map(r => `<option value="${r.id}" ${r.id === bot.id ? 'selected' : ''}>${r.code} – ${r.name} (${getRobotCompletionPct(r.id)}%)</option>`).join('')}
+              </select>
+              <button onclick="openRobotInspectorModal('${bot.id}')" class="glow-btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold">
+                3D Exploded Reference
+              </button>
+            </div>
+          </div>
+
+          <!-- 8-Step Horizontal Stepper Bar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+            ${BUILD_STEPS.map(st => {
+              const active = state.buildStep === st.num;
+              const isDone = doneSteps.includes(st.num);
+              return `
+                <button onclick="state.buildStep=${st.num}; renderBuildLab(document.getElementById('app-viewport'));" class="p-2.5 rounded-2xl text-left border transition ${
+                  active
+                    ? 'glow-btn-primary border-cyan-200'
+                    : isDone
+                      ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                      : 'glass-card border-cyan-400/20 text-[#B8C7E0] hover:border-cyan-400/45'
+                }">
+                  <div class="flex items-center justify-between font-mono text-[10px]">
+                    <span>STEP 0${st.num}</span>
+                    <span>${isDone ? '✓' : ''}</span>
+                  </div>
+                  <div class="text-xs font-bold mt-1 truncate">${st.short}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Step Content Container -->
+          <div id="build-step-body" class="glass-card rounded-3xl p-5 sm:p-6"></div>
+        </div>
+      `;
+
+      const body = document.getElementById('build-step-body');
+      const placedIds = state.workbenchParts.map(p => p.compId);
+
+      if (state.buildStep === 1) {
+        // STEP 1: Select Components
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 1: Select Required Electronic Components</h2>
+                <p class="text-xs text-[#B8C7E0] mt-0.5">Click components from the library below to load them into your ${bot.code} workbench kit.</p>
+              </div>
+              <button onclick="autoLoadRequiredParts()" class="glow-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold">
+                Auto-Select All Required Parts
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              ${COMPONENTS.map(c => {
+                const req = bot.requiredParts.includes(c.id);
+                const selected = placedIds.includes(c.id);
+                return `
+                  <div onclick="toggleStep1Part('${c.id}')" class="cursor-pointer p-3.5 rounded-2xl border transition ${
+                    selected
+                      ? 'bg-cyan-500/15 border-[#00D9FF] shadow-lg'
+                      : req
+                        ? 'bg-[#111B32] border-violet-400/40 hover:border-[#00D9FF]'
+                        : 'bg-[#111B32]/60 border-blue-500/20 opacity-75 hover:opacity-100'
+                  }">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded ${req ? 'bg-violet-500/25 text-violet-300' : 'bg-slate-800 text-[#7C92B8]'}">
+                        ${req ? 'REQUIRED' : 'OPTIONAL'}
+                      </span>
+                      <span class="text-xs font-mono font-bold ${selected ? 'text-emerald-400' : 'text-[#7C92B8]'}">
+                        ${selected ? '✓ In Kit' : '+ Add'}
+                      </span>
+                    </div>
+                    <div class="font-bold text-sm text-white mt-2">${c.name}</div>
+                    <div class="text-[11px] font-mono text-[#00D9FF] mt-0.5">${c.volt}</div>
+                    <p class="text-[11px] text-[#B8C7E0] mt-1.5 line-clamp-2">${c.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Complete Step 1 & Assemble Body →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.buildStep === 2) {
+        // STEP 2: Assemble Robot Body (3D Exploded-to-Assembled Interactive Builder)
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <div class="relative h-[340px] rounded-2xl bg-[#080F20] robot-halo border border-cyan-400/30 overflow-hidden">
+                <div id="step2-3d-stage" class="w-full h-full"></div>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="text-[#00D9FF]">Exploded</span>
+                <input type="range" min="0" max="100" value="75" oninput="window._step2Stage && window._step2Stage.setExplode((100-this.value)/100)" class="flex-1 accent-[#00D9FF]" />
+                <span class="text-emerald-400">Assembled (100%)</span>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-4">
+              <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 2: Assemble ${bot.code} Mechanical Body</h2>
+              <p class="text-xs text-[#B8C7E0] leading-relaxed">Drag the assembly slider from Exploded to Assembled to lock the chassis frame, actuator mounts, and sensor brackets into mechanical alignment.</p>
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-[#111B32] border border-cyan-400/20">✓ Frame & Structural Chassis Mounted</div>
+                <div class="p-3 rounded-xl bg-[#111B32] border border-cyan-400/20">✓ Servo / Drive Motor Housings Torqued</div>
+                <div class="p-3 rounded-xl bg-[#111B32] border border-cyan-400/20">✓ Sensor Turret & Battery Bay Secured</div>
+              </div>
+              <button onclick="completeCurrentBuildStep()" class="w-full glow-btn-primary py-3 rounded-2xl text-xs">
+                Complete Step 2 & Wire Sensors/Motors →
+              </button>
+            </div>
+          </div>
+        `;
+        window._step2Stage = mountInteractiveThreeStage(document.getElementById('step2-3d-stage'), bot.id, { explode: 0.25 });
+      } else if (state.buildStep === 3) {
+        // STEP 3: Connect Sensors & Motors (Interactive Drag & SVG Wire Board)
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 3: Connect Sensors, Motors & Power</h2>
+                <p class="text-xs text-[#B8C7E0]">Drag modules on the breadboard canvas and click [Wire] on two modules to route VCC, GND, and SIGNAL cables.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                ${['VCC', 'GND', 'SIGNAL'].map(wt => `
+                  <button onclick="state.wireType='${wt}'; renderBuildLab(document.getElementById('app-viewport'));" class="px-3 py-1.5 rounded-xl border ${
+                    state.wireType === wt ? 'bg-[#00D9FF] text-slate-950 font-bold border-cyan-200' : 'bg-[#111B32] border-cyan-400/30 text-[#B8C7E0]'
+                  }">
+                    ${wt}
+                  </button>
+                `).join('')}
+                <button onclick="autoWireStep3()" class="glow-btn-secondary px-3 py-1.5 rounded-xl font-sans font-semibold">Auto-Wire Circuit</button>
+              </div>
+            </div>
+
+            <div id="wb-canvas" class="relative w-full h-[360px] rounded-2xl bg-[#080F20] border border-cyan-400/30 overflow-hidden select-none" style="background-image: radial-gradient(rgba(0,217,255,0.18) 1px, transparent 1px); background-size: 20px 20px;">
+              <svg id="wb-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+              ${state.workbenchParts.map(item => {
+                const c = COMPONENTS.find(x => x.id === item.compId);
+                if (!c) return '';
+                const isSrc = state.wireSource === item.compId;
+                return `
+                  <div id="wb-item-${item.uid}" onmousedown="dragWorkbenchNode(event, '${item.uid}')" style="left:${item.x}px; top:${item.y}px;" class="absolute w-36 rounded-2xl glass-card-strong p-2.5 cursor-move border ${isSrc ? 'border-[#00D9FF] ring-2 ring-cyan-400/50' : 'border-cyan-400/30'}">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-[#7C92B8]">
+                      <span>${c.group}</span>
+                      <span>${c.volt.split(' ')[0]}</span>
+                    </div>
+                    <div class="font-bold text-xs text-white mt-0.5 truncate">${c.name}</div>
+                    <button onclick="event.stopPropagation(); clickWireNode('${item.compId}')" class="mt-2 w-full py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-[10px] font-mono text-[#00D9FF]">
+                      ${isSrc ? 'Cancel Wire' : 'Wire Port'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Complete Step 3 & Configure Microcontroller →
+              </button>
+            </div>
+          </div>
+        `;
+        renderWorkbenchSVG();
+      } else if (state.buildStep === 4) {
+        // STEP 4: Connect Microcontroller
+        const mcus = ['arduino_uno', 'esp32', 'raspberry_pi'];
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 4: Connect & Configure Microcontroller</h2>
+              <p class="text-xs text-[#B8C7E0]">Select the primary embedded compute controller for ${bot.code} and verify pin voltage compatibility.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${mcus.map(mid => {
+                const c = COMPONENTS.find(x => x.id === mid);
+                const sel = state.selectedMcu === mid;
+                return `
+                  <div onclick="state.selectedMcu='${mid}'; renderBuildLab(document.getElementById('app-viewport'));" class="cursor-pointer p-5 rounded-2xl border transition ${
+                    sel ? 'bg-cyan-500/15 border-[#00D9FF] shadow-xl' : 'bg-[#111B32] border-cyan-400/20 hover:border-cyan-400/50'
+                  }">
+                    <div class="flex justify-between items-center font-mono text-xs">
+                      <span class="text-[#00D9FF]">${c.volt}</span>
+                      <span class="text-emerald-400 font-bold">${sel ? '✓ ACTIVE' : 'Select'}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mt-2">${c.name}</h3>
+                    <div class="text-[11px] font-mono text-violet-300 mt-1">${c.pins}</div>
+                    <p class="text-xs text-[#B8C7E0] mt-2 leading-relaxed">${c.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Complete Step 4 & Write Robot Code →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.buildStep === 5) {
+        // STEP 5: Write Robot Code
+        body.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 5: Write & Verify Embedded Robot Firmware</h2>
+                <p class="text-xs text-[#B8C7E0]">Customize the C++ firmware for ${bot.code} (${state.selectedMcu.toUpperCase()}) and compile to verify syntax.</p>
+              </div>
+              <button onclick="compileRobotStepCode()" class="glow-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold text-emerald-300 border-emerald-400/40">
+                ▶ Compile & Test Firmware
+              </button>
+            </div>
+            <textarea rows="11" class="w-full rounded-2xl bg-[#080F20] border border-cyan-400/35 p-4 font-mono text-xs text-cyan-200 leading-relaxed focus:outline-none">${bot.codeCpp}</textarea>
+            <div class="p-3 rounded-xl bg-[#080F20] border border-emerald-400/30 font-mono text-xs text-emerald-300">
+              ${state.codeOutput}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Complete Step 5 & Test Connections →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.buildStep === 6) {
+        // STEP 6: Test Connections
+        body.innerHTML = `
+          <div class="space-y-5">
+            <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 6: Electrical Continuity & Signal Diagnostics</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+              <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-emerald-300">✓ Common GND Continuity: PASS (0.02 Ω)</div>
+              <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-emerald-300">✓ Regulated Logic Rail (3.3V / 5.0V): PASS</div>
+              <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-emerald-300">✓ Sensor Bus Telemetry (TRIG/ECHO/I2C): ACTIVE</div>
+              <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-emerald-300">✓ Motor Driver PWM Isolation: VERIFIED</div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Complete Step 6 & Train AI Model →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.buildStep === 7) {
+        // STEP 7: Train AI Model
+        body.innerHTML = `
+          <div class="space-y-4">
+            <h2 class="font-display font-bold text-lg text-[#00D9FF]">Step 7: Edge AI Neural Model Integration</h2>
+            <p class="text-xs text-[#B8C7E0] leading-relaxed">
+              Attach an INT8 quantized sensor/vision classifier (${state.progress.aiAccuracy.toFixed(1)}% validation accuracy) to ${bot.code}, or open the full 7-stage Edge AI Studio to train a custom dataset.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigate('ai')" class="glow-btn-secondary px-5 py-3 rounded-2xl text-xs font-semibold">
+                Open 7-Stage Edge AI Studio
+              </button>
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Link Edge AI Model & Proceed to Step 8 →
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // STEP 8: Simulate and Complete Robot
+        body.innerHTML = `
+          <div class="text-center max-w-xl mx-auto py-4 space-y-4">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 mx-auto flex items-center justify-center font-display font-bold text-2xl">
+              ✓
+            </div>
+            <h2 class="font-display font-bold text-2xl text-white">Step 8: Simulate & Complete ${bot.code}</h2>
+            <p class="text-xs text-[#B8C7E0] leading-relaxed">
+              All hardware components, wiring connections, C++ firmware, and Edge AI weights are verified. Launch your robot in the 3D Virtual Simulation Arena or mark this project 100% complete!
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="state.simRobotId='${bot.id}'; navigate('sim');" class="glow-btn-secondary px-6 py-3 rounded-2xl text-xs font-semibold">
+                Launch 3D Simulation Arena
+              </button>
+              <button onclick="completeCurrentBuildStep()" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs">
+                Mark ${bot.code} 100% Complete (+200 XP)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function toggleStep1Part(compId) {
+      const idx = state.workbenchParts.findIndex(p => p.compId === compId);
+      if (idx >= 0) {
+        state.workbenchParts.splice(idx, 1);
+      } else {
+        const n = state.workbenchParts.length;
+        state.workbenchParts.push({
+          uid: 'wb_' + Date.now() + '_' + n,
+          compId,
+          x: 45 + (n % 3) * 165,
+          y: 45 + Math.floor(n / 3) * 105
+        });
+      }
+      renderBuildLab(document.getElementById('app-viewport'));
+    }
+
+    function autoLoadRequiredParts() {
+      const bot = ROBOTS.find(r => r.id === state.buildRobotId) || ROBOTS[0];
+      bot.requiredParts.forEach((pid, i) => {
+        if (!state.workbenchParts.some(p => p.compId === pid)) {
+          state.workbenchParts.push({
+            uid: 'auto_' + pid,
+            compId: pid,
+            x: 45 + (i % 3) * 170,
+            y: 45 + Math.floor(i / 3) * 110
+          });
+        }
+      });
+      showToast('Kit Loaded', `Added all ${bot.requiredParts.length} required components.`);
+      renderBuildLab(document.getElementById('app-viewport'));
+    }
+
+    function autoWireStep3() {
+      autoLoadRequiredParts();
+      const bot = ROBOTS.find(r => r.id === state.buildRobotId) || ROBOTS[0];
+      bot.requiredWires.forEach(rw => {
+        const exists = state.workbenchWires.some(w =>
+          (w.from === rw.from && w.to === rw.to) || (w.from === rw.to && w.to === rw.from)
+        );
+        if (!exists) state.workbenchWires.push({ ...rw });
+      });
+      showToast('Wiring Routed', `Connected all VCC, GND, and SIGNAL cables for ${bot.code}.`);
+      renderBuildLab(document.getElementById('app-viewport'));
+    }
+
+    function clickWireNode(compId) {
+      if (!state.wireSource) {
+        state.wireSource = compId;
+      } else if (state.wireSource === compId) {
+        state.wireSource = null;
+      } else {
+        state.workbenchWires.push({ from: state.wireSource, to: compId, type: state.wireType });
+        state.wireSource = null;
+      }
+      renderBuildLab(document.getElementById('app-viewport'));
+    }
+
+    function dragWorkbenchNode(e, uid) {
+      const canvas = document.getElementById('wb-canvas');
+      const node = state.workbenchParts.find(p => p.uid === uid);
+      if (!canvas || !node) return;
+      const sx = e.clientX, sy = e.clientY, ox = node.x, oy = node.y;
+      const onMove = ev => {
+        const rect = canvas.getBoundingClientRect();
+        node.x = Math.max(6, Math.min(rect.width - 150, ox + (ev.clientX - sx)));
+        node.y = Math.max(6, Math.min(rect.height - 86, oy + (ev.clientY - sy)));
+        const el = document.getElementById('wb-item-' + uid);
+        if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
+        renderWorkbenchSVG();
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    function renderWorkbenchSVG() {
+      const svg = document.getElementById('wb-svg');
+      if (!svg) return;
+      const colors = { VCC: '#FB7185', GND: '#94A3B8', SIGNAL: '#00D9FF' };
+      svg.innerHTML = state.workbenchWires.map(w => {
+        const a = state.workbenchParts.find(p => p.compId === w.from);
+        const b = state.workbenchParts.find(p => p.compId === w.to);
+        if (!a || !b) return '';
+        const x1 = a.x + 72, y1 = a.y + 42, x2 = b.x + 72, y2 = b.y + 42, cx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${colors[w.type] || '#00D9FF'}" stroke-width="2.5" class="animated-wire" />`;
+      }).join('');
+    }
+
+    function compileRobotStepCode() {
+      const bot = ROBOTS.find(r => r.id === state.buildRobotId) || ROBOTS[0];
+      state.codeOutput = `[SUCCESS] Compiled ${bot.code} firmware for ${state.selectedMcu.toUpperCase()} — Flash: 16.4%, SRAM: 11.8%, 0 errors.`;
+      renderBuildLab(document.getElementById('app-viewport'));
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. AI TRAINING PAGE (7-STAGE EDGE IMPULSE INSPIRED STUDIO)
+    // -------------------------------------------------------------------------
+    function renderAITraining(root) {
+      const stages = [
+        '1. Collect Sensor Data',
+        '2. Upload Datasets',
+        '3. Label Data',
+        '4. Train ML Models',
+        '5. Test Accuracy',
+        '6. Export Models',
+        '7. Integrate Robot'
+      ];
+      const totalSamples = Object.values(state.aiSamples).reduce((a, b) => a + b, 0);
+
+      root.innerHTML = `
+        <div class="space-y-6 page-transition">
+          <div class="glass-card-strong rounded-3xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-mono text-[#00D9FF] uppercase tracking-widest">EDGE AI TRAINING STUDIO • INSPIRED BY EDGE IMPULSE</span>
+              <h1 class="font-display font-bold text-xl sm:text-2xl mt-1">Embedded Machine Learning Pipeline</h1>
+              <p class="text-xs text-[#B8C7E0] mt-0.5">Educational Edge AI training simulator for training and exporting INT8 microcontroller models.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 text-xs font-mono">
+              <div class="px-3.5 py-2 rounded-xl bg-[#080F20] border border-cyan-400/30">Samples: <strong class="text-[#00D9FF]">${totalSamples}</strong></div>
+              <div class="px-3.5 py-2 rounded-xl bg-[#080F20] border border-violet-400/30">Accuracy: <strong class="text-violet-300">${state.progress.aiAccuracy.toFixed(1)}%</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+            ${stages.map((label, idx) => {
+              const sNum = idx + 1;
+              const active = state.aiStep === sNum;
+              return `
+                <button onclick="state.aiStep=${sNum}; renderAITraining(document.getElementById('app-viewport'));" class="p-3 rounded-2xl text-left text-xs font-semibold border transition ${
+                  active ? 'glow-btn-primary border-cyan-200' : 'glass-card border-cyan-400/20 text-[#B8C7E0] hover:text-white'
+                }">
+                  <div class="font-mono text-[10px] opacity-75">STAGE 0${sNum}</div>
+                  <div class="mt-0.5 truncate">${label.replace(/^\d+\.\s/, '')}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="ai-stage-body" class="glass-card rounded-3xl p-6"></div>
+        </div>
+      `;
+
+      const stageBody = document.getElementById('ai-stage-body');
+      if (state.aiStep === 1) {
+        stageBody.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-2">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-[#00D9FF]">LIVE MULTI-AXIS SENSOR OSCILLOSCOPE</span>
+                <span class="text-emerald-400">● 62.5 Hz</span>
+              </div>
+              <div class="rounded-2xl bg-[#080F20] border border-cyan-400/30 p-2">
+                <canvas id="ai-scope-canvas" class="w-full h-48 block"></canvas>
+              </div>
+            </div>
+            <div class="lg:col-span-5 space-y-3">
+              <h2 class="font-display font-bold text-base">Capture 2-Second Training Windows</h2>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${Object.keys(state.aiSamples).map(k => `
+                  <button onclick="state.aiSamples['${k}']++; showToast('Sample Captured', 'Added 2000ms window to ${k}'); renderAITraining(document.getElementById('app-viewport'));" class="p-3 rounded-2xl bg-[#111B32] border border-cyan-400/30 hover:border-[#00D9FF] text-left">
+                    <div class="font-mono text-xs font-bold text-[#00D9FF]">+ ${k}</div>
+                    <div class="text-[11px] text-[#B8C7E0] mt-1">${state.aiSamples[k]} windows</div>
+                  </button>
+                `).join('')}
+              </div>
+              <button onclick="state.aiStep=4; renderAITraining(document.getElementById('app-viewport'));" class="w-full glow-btn-primary py-3 rounded-2xl text-xs">
+                Proceed to Model Training →
+              </button>
+            </div>
+          </div>
+        `;
+        startScopeAnimation();
+      } else if (state.aiStep === 2 || state.aiStep === 3) {
+        stageBody.innerHTML = `
+          <div class="space-y-4">
+            <h2 class="font-display font-bold text-lg text-[#00D9FF]">Dataset Upload & Class Labeling Distribution</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${Object.entries(state.aiSamples).map(([cls, val]) => `
+                <div class="p-4 rounded-2xl bg-[#111B32] border border-cyan-400/25 space-y-2">
+                  <div class="font-mono font-bold text-xs text-[#00D9FF]">${cls}</div>
+                  <div class="font-display font-bold text-2xl">${val} <span class="text-xs font-sans font-normal text-[#7C92B8]">samples</span></div>
+                  <div class="h-2 rounded-full bg-[#080F20] overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-[#00D9FF] to-[#8257FF]" style="width:${Math.min(100, val * 5)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="state.aiStep=4; renderAITraining(document.getElementById('app-viewport'));" class="glow-btn-primary px-6 py-2.5 rounded-xl text-xs">
+                Next: Train Neural Network →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (state.aiStep === 4) {
+        stageBody.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-5 space-y-4">
+              <h2 class="font-display font-bold text-lg text-[#00D9FF]">Train Quantized INT8 Neural Network</h2>
+              <div class="space-y-2 text-xs">
+                <label class="block text-[#B8C7E0]">Epochs: <strong class="text-[#00D9FF]">${state.aiEpochs}</strong></label>
+                <input type="range" min="10" max="80" step="5" value="${state.aiEpochs}" oninput="state.aiEpochs=Number(this.value); renderAITraining(document.getElementById('app-viewport'));" class="w-full accent-[#00D9FF]" />
+              </div>
+              <button onclick="runEdgeAITraining()" class="w-full glow-btn-primary py-3 rounded-2xl text-xs">
+                ${state.aiTraining ? `Training Model (${state.aiTrainPct}%)...` : '⚡ Start Neural Network Training'}
+              </button>
+            </div>
+            <div class="lg:col-span-7 space-y-2">
+              <div class="flex justify-between text-xs font-mono">
+                <span>Accuracy (Cyan) & Loss (Violet)</span>
+                <span class="text-emerald-400">Val Acc: ${state.progress.aiAccuracy.toFixed(1)}%</span>
+              </div>
+              <div class="rounded-2xl bg-[#080F20] border border-cyan-400/30 p-2">
+                <canvas id="ai-acc-canvas" class="w-full h-48 block"></canvas>
+              </div>
+            </div>
+          </div>
+        `;
+        drawAccLossChart();
+      } else if (state.aiStep === 5) {
+        const pred = state.aiTestDist < 35 ? 'Obstacle_Front' : state.aiTestDist < 65 ? 'Turn_Left' : 'Clear_Path';
+        stageBody.innerHTML = `
+          <div class="space-y-4">
+            <h2 class="font-display font-bold text-lg text-[#00D9FF]">Test Model Accuracy & Live Inference</h2>
+            <div class="p-4 rounded-2xl bg-[#111B32] border border-cyan-400/30 space-y-3 max-w-xl">
+              <div class="flex justify-between text-xs font-mono">
+                <span>Test Sonar Sensor Input:</span>
+                <strong class="text-[#00D9FF]">${state.aiTestDist} cm</strong>
+              </div>
+              <input type="range" min="5" max="150" value="${state.aiTestDist}" oninput="state.aiTestDist=Number(this.value); renderAITraining(document.getElementById('app-viewport'));" class="w-full accent-[#00D9FF]" />
+              <div class="p-3 rounded-xl bg-[#080F20] flex justify-between font-mono text-xs">
+                <span>Output Class: <strong class="text-[#00D9FF]">${pred}</strong></span>
+                <span class="text-emerald-400 font-bold">96.8% Confidence</span>
+              </div>
+            </div>
+            <button onclick="state.aiStep=6; renderAITraining(document.getElementById('app-viewport'));" class="glow-btn-primary px-6 py-2.5 rounded-xl text-xs">
+              Next: Export Trained Model →
+            </button>
+          </div>
+        `;
+      } else if (state.aiStep === 6) {
+        stageBody.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display font-bold text-lg text-[#00D9FF]">Export C++ Edge AI Header (INT8)</h2>
+              <button onclick="downloadEdgeHeader()" class="glow-btn-primary px-5 py-2.5 rounded-xl text-xs">
+                Download roboforge_edge_model.h
+              </button>
+            </div>
+            <pre class="p-4 rounded-2xl bg-[#080F20] border border-cyan-400/25 font-mono text-xs text-cyan-200 overflow-x-auto">// RoboForge Quantized INT8 Neural Network Header
+#define EI_CLASSIFIER_LABEL_COUNT 4
+const char* labels[4] = {"Clear_Path", "Obstacle_Front", "Turn_Left", "Target_Lock"};
+// Validation Accuracy: ${state.progress.aiAccuracy.toFixed(1)}% | Flash Footprint: 14.8 KB</pre>
+          </div>
+        `;
+      } else {
+        stageBody.innerHTML = `
+          <div class="text-center max-w-lg mx-auto py-4 space-y-4">
+            <h2 class="font-display font-bold text-xl text-white">Deploy Model to 3D Robot Simulation</h2>
+            <p class="text-xs text-[#B8C7E0]">Activate your trained ${state.progress.aiAccuracy.toFixed(1)}% model inside the 3D Virtual Simulation Arena.</p>
+            <button onclick="state.progress.aiDeployed=true; state.simAutoMode=true; state.simRunning=true; awardXP(80, 'ai_visionary'); navigate('sim');" class="glow-btn-primary px-7 py-3 rounded-2xl text-xs">
+              🚀 Deploy & Run in 3D Simulation
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function startScopeAnimation() {
+      const c = document.getElementById('ai-scope-canvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      let ph = 0;
+      const iv = setInterval(() => {
+        if (!document.getElementById('ai-scope-canvas')) { clearInterval(iv); return; }
+        c.width = c.clientWidth || 500; c.height = c.clientHeight || 190;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ['#00D9FF', '#8257FF', '#10B981'].forEach((col, i) => {
+          ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = 2;
+          for (let x = 0; x < c.width; x += 4) {
+            const y = c.height / 2 + Math.sin(x * (0.03 + i * 0.01) + ph + i) * (28 - i * 4);
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+        ph += 0.16;
+      }, 45);
+      registerCleanup(() => clearInterval(iv));
+    }
+
+    function runEdgeAITraining() {
+      if (state.aiTraining) return;
+      state.aiTraining = true; state.aiTrainPct = 0;
+      renderAITraining(document.getElementById('app-viewport'));
+      const iv = setInterval(() => {
+        state.aiTrainPct += 25;
+        if (state.aiTrainPct >= 100) {
+          clearInterval(iv);
+          state.aiTraining = false;
+          state.progress.aiTrained = true;
+          state.progress.aiAccuracy = Math.min(98.9, 92.4 + state.aiEpochs * 0.05);
+          awardXP(110, 'ai_visionary');
+          renderAITraining(document.getElementById('app-viewport'));
+        } else {
+          renderAITraining(document.getElementById('app-viewport'));
+        }
+      }, 200);
+    }
+
+    function drawAccLossChart() {
+      const c = document.getElementById('ai-acc-canvas');
+      if (!c) return;
+      c.width = c.clientWidth || 500; c.height = c.clientHeight || 190;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.beginPath(); ctx.strokeStyle = '#00D9FF'; ctx.lineWidth = 2.5;
+      for (let i = 0; i <= 20; i++) {
+        const x = 16 + (i / 20) * (c.width - 32);
+        const y = c.height - 18 - (0.5 + 0.45 * (1 - Math.exp(-i * 0.24))) * (c.height - 40);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.beginPath(); ctx.strokeStyle = '#8257FF'; ctx.lineWidth = 2;
+      for (let i = 0; i <= 20; i++) {
+        const x = 16 + (i / 20) * (c.width - 32);
+        const y = c.height - 18 - (0.85 * Math.exp(-i * 0.22) + 0.05) * (c.height - 40);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function downloadEdgeHeader() {
+      const txt = `// RoboForge Quantized INT8 Edge Model\n#define ROBOFORGE_AI_ACC ${state.progress.aiAccuracy.toFixed(1)}f\n`;
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'roboforge_edge_model.h';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast('Model Exported', 'Downloaded roboforge_edge_model.h');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. AI MENTOR PAGE (CONTEXT-AWARE ROBOTICS TUTOR)
+    // -------------------------------------------------------------------------
+    function renderAIMentor(root) {
+      const bot = ROBOTS.find(r => r.id === state.buildRobotId) || ROBOTS[0];
+      const prompts = [
+        `Guide me step-by-step on building ${bot.code}`,
+        'Explain Ultrasonic & LiDAR sensors simply',
+        'How does PWM control DC & Servo motors?',
+        'Debug common wiring & power supply errors',
+        'How do I deploy Edge AI onto ESP32?'
+      ];
+
+      root.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 page-transition">
+          <div class="lg:col-span-4 glass-card-strong rounded-3xl p-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#00D9FF] to-[#8257FF] flex items-center justify-center font-display font-black text-slate-950 text-lg">AI</div>
+              <div>
+                <h1 class="font-display font-bold text-lg text-white">RoboForge AI Mentor</h1>
+                <div class="text-xs font-mono text-emerald-400">● Online • Lab Context Synced</div>
+              </div>
+            </div>
+            <p class="text-xs text-[#B8C7E0] leading-relaxed">Ask any robotics, electronics, C++/Python coding, or Edge AI question in simple English.</p>
+            <div class="p-3.5 rounded-2xl bg-[#080F20] border border-cyan-400/25 text-xs space-y-1">
+              <div class="font-mono text-[10px] text-[#00D9FF]">ACTIVE PROJECT</div>
+              <div class="font-bold text-white">${bot.code} – ${bot.name}</div>
+              <div class="text-[#7C92B8]">Difficulty: ${bot.difficulty} • Step ${state.buildStep}/8</div>
+            </div>
+            <div class="space-y-1.5">
+              ${prompts.map(p => `
+                <button onclick="sendMentorPrompt('${p}')" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-[#111B32] hover:bg-cyan-500/15 border border-cyan-400/20 hover:border-[#00D9FF] text-xs text-[#B8C7E0] hover:text-white transition">
+                  ${p}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 glass-card-strong rounded-3xl p-5 sm:p-6 flex flex-col justify-between h-[540px]">
+            <div id="mentor-chat-box" class="flex-1 overflow-y-auto space-y-3 pr-1">
+              ${state.chatHistory.map(m => `
+                <div class="${m.role === 'user'
+                  ? 'ml-auto max-w-[82%] rounded-2xl rounded-tr-none glow-btn-primary px-4 py-3 text-xs sm:text-sm'
+                  : 'max-w-[88%] rounded-2xl rounded-tl-none bg-[#111B32] border border-cyan-400/25 px-4 py-3 text-xs sm:text-sm text-[#B8C7E0] leading-relaxed'}">
+                  ${escapeHtml(m.text)}
+                </div>
+              `).join('')}
+            </div>
+            <form onsubmit="handleMentorForm(event)" class="flex gap-2.5 pt-4 border-t border-cyan-400/20">
+              <input id="mentor-text-input" type="text" placeholder="Ask about sensors, motors, microcontrollers, or errors..." class="flex-1 rounded-2xl bg-[#080F20] border border-cyan-400/35 px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-[#00D9FF]" />
+              <button type="submit" class="glow-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm">Send</button>
+            </form>
+          </div>
+        </div>
+      `;
+      const box = document.getElementById('mentor-chat-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMentorPrompt(q) {
+      state.chatHistory.push({ role: 'user', text: q });
+      const low = q.toLowerCase();
+      const bot = ROBOTS.find(r => r.id === state.buildRobotId) || ROBOTS[0];
+      let reply = `For ${bot.code} (${bot.name}), start by placing ${bot.requiredParts.join(', ')} in Step 1 of the Build Lab, ensure Battery GND and microcontroller GND share a common rail, and verify each sensor over Serial Monitor.`;
+
+      if (low.includes('ultrasonic') || low.includes('lidar')) {
+        reply = 'Ultrasonic sensors (HC-SR04) emit 40kHz sound pulses and time the echo return: Distance = (Pulse_us × 0.0343) / 2. LiDAR uses invisible laser time-of-flight pulses to map 360° room geometry with millimeter precision.';
+      } else if (low.includes('pwm')) {
+        reply = 'PWM (Pulse Width Modulation) rapidly toggles a digital pin ON and OFF. Setting analogWrite(pin, 128) delivers 50% average power—allowing smooth speed control of DC Motors and exact 0°–180° positioning on Servo Motors.';
+      } else if (low.includes('debug') || low.includes('error') || low.includes('wiring')) {
+        reply = 'Top 3 hardware debugging checks: 1) Tie Battery GND and Arduino/ESP32 GND together; 2) Power servos and DC motors from the Motor Driver/Breadboard power rail rather than the MCU 3.3V pin; 3) Confirm TRIG and ECHO pins are not swapped.';
+      } else if (low.includes('edge') || low.includes('esp32')) {
+        reply = 'In AI Training, collect balanced 2-second sensor windows, quantize your neural network to INT8, export roboforge_edge_model.h, and include it in your ESP32 C++ sketch to run real-time classification in under 5ms.';
+      }
+
+      state.chatHistory.push({ role: 'ai', text: reply });
+      renderAIMentor(document.getElementById('app-viewport'));
+    }
+
+    function handleMentorForm(e) {
+      e.preventDefault();
+      const inp = document.getElementById('mentor-text-input');
+      if (!inp || !inp.value.trim()) return;
+      const v = inp.value.trim();
+      inp.value = '';
+      sendMentorPrompt(v);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. SIMULATION PAGE (LIVE 3D VIRTUAL ROBOT ARENA + TELEMETRY DASHBOARD)
+    // -------------------------------------------------------------------------
+    function renderSimulation(root) {
+      const t = state.simTelemetry;
+      root.innerHTML = `
+        <div class="space-y-5 page-transition">
+          <!-- Simulation Control Bar -->
+          <div class="glass-card-strong rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-mono text-[#00D9FF] uppercase tracking-widest">LIVE 3D AUTONOMOUS ROBOTICS ARENA</span>
+              <h1 class="font-display font-bold text-xl sm:text-2xl">Virtual Robot Simulation</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="state.simRobotId=this.value; renderSimulation(document.getElementById('app-viewport'));" class="rounded-xl bg-[#080F20] border border-cyan-400/40 px-3 py-2 text-xs font-semibold text-white">
+                ${ROBOTS.map(r => `<option value="${r.id}" ${r.id === state.simRobotId ? 'selected' : ''}>${r.code} – ${r.name}</option>`).join('')}
+              </select>
+
+              <button onclick="state.simRunning=!state.simRunning; if(state.simRunning) awardXP(40, 'sim_pilot'); renderSimulation(document.getElementById('app-viewport'));" class="px-4 py-2 rounded-xl font-bold text-xs ${
+                state.simRunning ? 'bg-amber-400 text-slate-950' : 'glow-btn-primary'
+              }">
+                ${state.simRunning ? '⏸ Stop Robot' : '▶ Start Robot'}
+              </button>
+
+              <button onclick="state.simAutoMode=!state.simAutoMode; renderSimulation(document.getElementById('app-viewport'));" class="glow-btn-secondary px-3.5 py-2 rounded-xl text-xs font-semibold">
+                ${state.simAutoMode ? 'AI Autonomous: ON' : 'Manual Drive: ON'}
+              </button>
+
+              <button onclick="resetSimPosition()" class="px-3.5 py-2 rounded-xl bg-[#1C2942] border border-cyan-400/25 text-xs font-semibold hover:border-cyan-400">
+                Reset Arena
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left 3D WebGL Test Arena -->
+            <div class="lg:col-span-8 glass-card rounded-3xl p-4 space-y-3 border border-cyan-400/30">
+              <div id="sim-arena-canvas" class="w-full h-[390px] sm:h-[440px] rounded-2xl bg-[#080F20] overflow-hidden relative"></div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="driveSimManual('f')" class="glow-btn-secondary px-4 py-2 rounded-xl text-xs font-bold">↑ Forward</button>
+                  <button onclick="driveSimManual('b')" class="glow-btn-secondary px-4 py-2 rounded-xl text-xs font-bold">↓ Backward</button>
+                  <button onclick="driveSimManual('l')" class="glow-btn-secondary px-4 py-2 rounded-xl text-xs font-bold">← Left</button>
+                  <button onclick="driveSimManual('r')" class="glow-btn-secondary px-4 py-2 rounded-xl text-xs font-bold">→ Right</button>
+                </div>
+                <span class="text-[11px] font-mono text-[#7C92B8]">Keyboard: WASD / Arrow Keys</span>
+              </div>
+            </div>
+
+            <!-- Right Live Simulation Telemetry Dashboard -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="glass-card rounded-3xl p-5 space-y-3">
+                <h2 class="font-display font-bold text-sm text-[#00D9FF]">LIVE TELEMETRY DASHBOARD</h2>
+                <div class="grid grid-cols-2 gap-2.5 font-mono text-xs">
+                  <div class="p-3 rounded-2xl bg-[#080F20] border border-cyan-400/20">
+                    <div class="text-[10px] text-[#7C92B8]">SONAR DISTANCE</div>
+                    <div id="sim-hud-sonar" class="text-base font-bold text-[#00D9FF] mt-1">${t.sonarCm} cm</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-[#080F20] border border-cyan-400/20">
+                    <div class="text-[10px] text-[#7C92B8]">MOTOR SPEED</div>
+                    <div id="sim-hud-rpm" class="text-base font-bold text-emerald-400 mt-1">${t.rpm} RPM</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-[#080F20] border border-cyan-400/20">
+                    <div class="text-[10px] text-[#7C92B8]">EDGE AI OUTPUT</div>
+                    <div id="sim-hud-ai" class="text-xs font-bold text-violet-300 mt-1">${t.aiClass}</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-[#080F20] border border-cyan-400/20">
+                    <div class="text-[10px] text-[#7C92B8]">BATTERY / LOOP</div>
+                    <div class="text-xs font-bold text-amber-300 mt-1">${t.batteryPct}% • ${t.loopHz}Hz</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-3xl p-5 space-y-2.5">
+                <h3 class="font-display font-bold text-xs text-[#8257FF] uppercase">Working Process Monitor</h3>
+                <div id="sim-process-box" class="p-3.5 rounded-2xl bg-[#080F20] border border-cyan-400/25 font-mono text-xs text-[#B8C7E0] leading-relaxed">
+                  [SENSE] Scanning 40kHz ultrasonic cone → [THINK] Evaluating Edge AI weights → [ACT] Driving PWM actuators.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      mountSimArena3D();
+    }
+
+    function resetSimPosition() {
+      state.simTelemetry.x = 0;
+      state.simTelemetry.z = 2.3;
+      state.simTelemetry.rotY = 0;
+      renderSimulation(document.getElementById('app-viewport'));
+    }
+
+    function driveSimManual(dir) {
+      state.simAutoMode = false;
+      const t = state.simTelemetry;
+      if (dir === 'f') { t.x -= Math.sin(t.rotY) * 0.35; t.z -= Math.cos(t.rotY) * 0.35; t.rpm = 195; }
+      if (dir === 'b') { t.x += Math.sin(t.rotY) * 0.35; t.z += Math.cos(t.rotY) * 0.35; t.rpm = 140; }
+      if (dir === 'l') { t.rotY += 0.28; t.rpm = 160; }
+      if (dir === 'r') { t.rotY -= 0.28; t.rpm = 160; }
+      t.x = Math.max(-4.3, Math.min(4.3, t.x));
+      t.z = Math.max(-4.3, Math.min(4.3, t.z));
+    }
+
+    function mountSimArena3D() {
+      const container = document.getElementById('sim-arena-canvas');
+      if (!container || typeof THREE === 'undefined') return;
+      container.innerHTML = '';
+      const w = container.clientWidth || 640, h = container.clientHeight || 420;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 100);
+      camera.position.set(0, 6.2, 7.6);
+      camera.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xdbeafe, 1.0));
+      const dl = new THREE.DirectionalLight(0x00d9ff, 1.4); dl.position.set(4, 9, 5);
+      scene.add(dl);
+
+      scene.add(new THREE.GridHelper(10, 20, 0x00d9ff, 0x1e293b));
+
+      const obstacles = [{ x: -1.8, z: -1.1 }, { x: 1.9, z: -0.7 }, { x: 0, z: -2.4 }];
+      const obsMat = new THREE.MeshStandardMaterial({ color: 0x8257ff, emissive: 0x4c1d95, emissiveIntensity: 0.55 });
+      obstacles.forEach(o => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), obsMat);
+        box.position.set(o.x, 0.48, o.z);
+        scene.add(box);
+      });
+
+      const { group: botMesh, animRefs } = buildRobotModel(state.simRobotId);
+      botMesh.scale.set(0.55, 0.55, 0.55);
+      scene.add(botMesh);
+
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 1.65, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0x00d9ff, transparent: true, opacity: 0.28, side: THREE.DoubleSide })
+      );
+      cone.rotation.x = -Math.PI / 2;
+      cone.position.set(0, 0.3, 1.35);
+      botMesh.add(cone);
+
+      let fid;
+      function tick() {
+        fid = requestAnimationFrame(tick);
+        const t = state.simTelemetry;
+        const lookX = t.x - Math.sin(t.rotY) * 1.45;
+        const lookZ = t.z - Math.cos(t.rotY) * 1.45;
+        let minD = 150;
+        obstacles.forEach(o => {
+          const d = Math.hypot(lookX - o.x, lookZ - o.z) * 55;
+          if (d < minD) minD = d;
+        });
+        if (Math.abs(lookX) > 4.2 || Math.abs(lookZ) > 4.2) minD = Math.min(minD, 22);
+        t.sonarCm = Math.max(12, Math.round(minD));
+
+        if (state.simRunning) {
+          if (state.keys.ArrowUp || state.keys.w) driveSimManual('f');
+          else if (state.keys.ArrowDown || state.keys.s) driveSimManual('b');
+          else if (state.keys.ArrowLeft || state.keys.a) driveSimManual('l');
+          else if (state.keys.ArrowRight || state.keys.d) driveSimManual('r');
+          else if (state.simAutoMode) {
+            if (t.sonarCm < 44) {
+              t.aiClass = 'Obstacle_Front';
+              t.rotY += 0.045;
+              t.rpm = 135;
+            } else {
+              t.aiClass = 'Clear_Path';
+              t.x -= Math.sin(t.rotY) * 0.032;
+              t.z -= Math.cos(t.rotY) * 0.032;
+              t.rpm = 185;
+            }
+          }
+          if (animRefs.rotors) animRefs.rotors.forEach(b => { b.rotation.y += 0.4; });
+        } else {
+          t.rpm = 0;
+        }
+
+        t.x = Math.max(-4.3, Math.min(4.3, t.x));
+        t.z = Math.max(-4.3, Math.min(4.3, t.z));
+        botMesh.position.set(t.x, 0.85, t.z);
+        botMesh.rotation.y = t.rotY + Math.PI;
+        cone.material.color.setHex(t.sonarCm < 44 ? 0xf43f5e : 0x00d9ff);
+
+        const sEl = document.getElementById('sim-hud-sonar');
+        const rEl = document.getElementById('sim-hud-rpm');
+        const aEl = document.getElementById('sim-hud-ai');
+        if (sEl) sEl.textContent = t.sonarCm + ' cm';
+        if (rEl) rEl.textContent = t.rpm + ' RPM';
+        if (aEl) aEl.textContent = t.aiClass;
+
+        renderer.render(scene, camera);
+      }
+      tick();
+
+      registerCleanup(() => {
+        cancelAnimationFrame(fid);
+        renderer.dispose();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. MY PROGRESS PAGE + QUIZ + BADGES + CERTIFICATE + COMPONENT LIBRARY
+    // -------------------------------------------------------------------------
+    function renderProgress(root) {
+      const p = state.progress;
+      const lvl = Math.floor(p.xp / 250) + 1;
+      const overallPct = Math.round((p.completedRobots.length / ROBOTS.length) * 100);
+      const hours = (p.buildMinutes / 60).toFixed(1);
+
+      root.innerHTML = `
+        <div class="space-y-8 page-transition">
+          <!-- Profile & Completion Summary -->
+          <div class="glass-card-strong rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-mono text-[#00D9FF] uppercase tracking-widest">STUDENT ROBOTICS ENGINEERING PROFILE</span>
+              <div class="flex items-center gap-3">
+                <h1 class="font-display font-bold text-2xl sm:text-3xl text-white">${escapeHtml(p.studentName)}</h1>
+                <button onclick="renameStudent()" class="px-2.5 py-1 rounded-lg bg-[#1C2942] border border-cyan-400/30 text-[11px] font-mono text-[#00D9FF]">Edit</button>
+              </div>
+              <div class="text-xs text-[#B8C7E0]">Level ${lvl} Robotics Engineer • ${p.xp} Total XP • Overall Completion: <strong class="text-[#00D9FF]">${overallPct}%</strong></div>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button onclick="window.print()" class="glow-btn-primary px-5 py-2.5 rounded-xl text-xs">Print Certificate</button>
+              <button onclick="resetAllProgress()" class="px-4 py-2.5 rounded-xl bg-[#1C2942] border border-rose-400/35 text-rose-300 text-xs font-semibold">Reset Progress</button>
+            </div>
+          </div>
+
+          <!-- 5 Stat Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-[#7C92B8]">COMPLETED ROBOTS</div>
+              <div class="font-display font-bold text-2xl text-[#00D9FF] mt-1">${p.completedRobots.length} / 15</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-[#7C92B8]">OVERALL PROGRESS</div>
+              <div class="font-display font-bold text-2xl text-emerald-400 mt-1">${overallPct}%</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-[#7C92B8]">BUILDING HOURS</div>
+              <div class="font-display font-bold text-2xl text-[#8257FF] mt-1">${hours} hrs</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="text-[11px] font-mono text-[#7C92B8]">SAVED FAVORITES</div>
+              <div class="font-display font-bold text-2xl text-pink-400 mt-1">${p.favorites.length}</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1">
+              <div class="text-[11px] font-mono text-[#7C92B8]">EDGE AI ACCURACY</div>
+              <div class="font-display font-bold text-2xl text-amber-300 mt-1">${p.aiAccuracy.toFixed(1)}%</div>
+            </div>
+          </div>
+
+          <!-- All 15 Robots Progress Matrix -->
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-lg text-white">15-Robot Build Completion Tracker</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${ROBOTS.map(bot => {
+                const pct = getRobotCompletionPct(bot.id);
+                return `
+                  <div onclick="startBuildingRobot('${bot.id}')" class="cursor-pointer p-3.5 rounded-2xl bg-[#111B32] border border-cyan-400/20 hover:border-[#00D9FF] transition space-y-2">
+                    <div class="flex justify-between text-xs">
+                      <span class="font-bold text-white">${bot.code} · ${bot.name}</span>
+                      <span class="font-mono text-[#00D9FF]">${pct}%</span>
+                    </div>
+                    <div class="h-1.5 rounded-full bg-[#080F20] overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-[#00D9FF] to-[#8257FF]" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Achievement Badges -->
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <h2 class="font-display font-bold text-lg text-white">Achievement Badges (${p.unlockedBadges.length} / ${BADGES.length})</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${BADGES.map(b => {
+                const ok = p.unlockedBadges.includes(b.id);
+                return `
+                  <div class="p-4 rounded-2xl border ${ok ? 'bg-cyan-500/15 border-[#00D9FF]' : 'bg-[#111B32]/60 border-blue-500/15 opacity-55'}">
+                    <div class="flex justify-between items-center">
+                      <span class="text-2xl">${b.icon}</span>
+                      <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-[#7C92B8]'}">${ok ? 'EARNED' : 'LOCKED'}</span>
+                    </div>
+                    <div class="font-bold text-sm text-white mt-2">${b.title}</div>
+                    <div class="text-[11px] text-[#B8C7E0] mt-0.5">${b.desc}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Interactive Robotics Engineering Quiz -->
+          <div class="glass-card rounded-3xl p-6 space-y-4 border border-violet-400/35">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-mono text-[#8257FF] uppercase">KNOWLEDGE CHALLENGE</span>
+                <h2 class="font-display font-bold text-lg text-white">Robotics & Edge AI Mastery Quiz</h2>
+              </div>
+              <span class="text-xs font-mono text-[#00D9FF]">${p.quizPassed ? '✓ Completed' : 'Answer all 5 correctly for +150 XP'}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${QUIZ_BANK.map((q, qi) => `
+                <div class="p-4 rounded-2xl bg-[#111B32] border border-cyan-400/20 space-y-2">
+                  <div class="text-xs font-bold text-white">${qi + 1}. ${q.q}</div>
+                  ${q.opts.map((opt, oi) => `
+                    <label class="flex items-start gap-2 text-[11px] text-[#B8C7E0] p-2 rounded-lg bg-[#080F20]/70 hover:bg-cyan-500/10 cursor-pointer">
+                      <input type="radio" name="rf_q_${qi}" value="${oi}" class="mt-0.5 accent-[#00D9FF]" />
+                      <span>${opt}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              `).join('')}
+            </div>
+            <div class="flex justify-end">
+              <button onclick="submitEngineeringQuiz()" class="glow-btn-primary px-6 py-2.5 rounded-xl text-xs">Submit Quiz</button>
+            </div>
+          </div>
+
+          <!-- Printable Certificate -->
+          <div class="glass-card-strong rounded-3xl p-8 border-2 border-cyan-400/40 text-center space-y-3">
+            <div class="text-xs font-mono tracking-[0.28em] text-[#00D9FF] uppercase">CERTIFICATE OF ROBOTICS & EDGE AI ENGINEERING</div>
+            <h2 class="font-display font-black text-2xl sm:text-3xl gradient-text">ROBOFORGE LABORATORY</h2>
+            <p class="text-xs text-[#B8C7E0]">Awarded to</p>
+            <div class="font-display font-bold text-2xl sm:text-3xl text-white underline decoration-[#00D9FF] underline-offset-8">${escapeHtml(p.studentName)}</div>
+            <p class="text-xs text-[#B8C7E0] max-w-xl mx-auto pt-2">For successfully building, wiring, programming, and simulating intelligent robotic systems from scratch.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitEngineeringQuiz() {
+      let score = 0;
+      QUIZ_BANK.forEach((q, i) => {
+        const el = document.querySelector(`input[name="rf_q_${i}"]:checked`);
+        if (el && Number(el.value) === q.ans) score++;
+      });
+      if (score === QUIZ_BANK.length) {
+        state.progress.quizPassed = true;
+        awardXP(150, 'quiz_ace');
+        renderProgress(document.getElementById('app-viewport'));
+      } else {
+        showToast(`Quiz Score: ${score} / ${QUIZ_BANK.length}`, 'Review the highlighted questions and try again!');
+      }
+    }
+
+    function renameStudent() {
+      const name = prompt('Enter Student Name:', state.progress.studentName);
+      if (name && name.trim()) {
+        state.progress.studentName = name.trim();
+        saveProgress();
+        renderProgress(document.getElementById('app-viewport'));
+      }
+    }
+
+    function resetAllProgress() {
+      state.progress = { ...defaultProgress, favorites: ['aura01'], completedRobots: [], robotSteps: {}, unlockedBadges: [] };
+      saveProgress();
+      showToast('Lab Reset', 'All progress counters reset.');
+      renderProgress(document.getElementById('app-viewport'));
+    }
+
+    // Component Library Modal (All 12 Hardware Modules)
+    function openComponentLibraryModal(highlightId = null) {
+      openModal(`
+        <div class="space-y-5">
+          <div class="flex items-center justify-between border-b border-cyan-400/20 pb-3">
+            <div>
+              <span class="text-xs font-mono text-[#00D9FF] uppercase">HARDWARE REFERENCE ENCYCLOPEDIA</span>
+              <h2 class="font-display font-bold text-xl text-white mt-0.5">RoboForge Component Library (12 Modules)</h2>
+            </div>
+            <button onclick="closeModal()" class="w-9 h-9 rounded-xl bg-[#1C2942] border border-cyan-400/30 text-sm font-bold hover:text-[#00D9FF]">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${COMPONENTS.map(c => `
+              <div class="p-4 rounded-2xl border transition ${
+                highlightId === c.id ? 'bg-cyan-500/15 border-[#00D9FF]' : 'bg-[#111B32] border-cyan-400/20'
+              }">
+                <div class="flex items-center justify-between text-[10px] font-mono">
+                  <span class="text-[#8257FF] uppercase">${c.group}</span>
+                  <span class="text-[#00D9FF]">${c.volt}</span>
+                </div>
+                <div class="font-display font-bold text-sm text-white mt-1">${c.name}</div>
+                <div class="text-[10px] font-mono text-[#7C92B8] mt-0.5">${c.pins}</div>
+                <p class="text-xs text-[#B8C7E0] mt-2 leading-relaxed">${c.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    window.addEventListener('keydown', e => { state.keys[e.key] = true; });
+    window.addEventListener('keyup', e => { state.keys[e.key] = false; });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      generateAllRobotThumbnails();
+      updateTopBadges();
+      navigate('home');
+    });
+  </script>
+</body>
+</html>
